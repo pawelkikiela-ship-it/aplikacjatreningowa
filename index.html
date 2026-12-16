@@ -971,12 +971,99 @@ body.ra-open{overflow:hidden}
 @media (max-height:620px){.ra-keys button{height:52px;font-size:24px}.ra-val span{font-size:56px}}
 .grid2>.sec .sec-h .seg{margin-left:auto}.grid2>.sec .sec-h{flex-wrap:wrap;gap:6px}
 .zhint{flex-basis:100%;font-size:12px;color:var(--muted)}
+
+/* ===== Timer treningu ===== */
+.tmw{max-width:760px}
+.tmpick{display:flex;gap:8px;overflow-x:auto;margin:4px 0 14px;padding-bottom:4px;scrollbar-width:none}
+.tmpick button{flex:none;min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14.5px;font-family:inherit;white-space:nowrap;cursor:pointer}
+.tmpick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tmpick .addc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tmpick .tmwho{font-weight:500;opacity:.7;margin-left:6px;font-size:12.5px}
+body.tmrun .tmpick{opacity:.45}
+.tmh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 2px}
+.tmh h2{font-size:22px;margin:0}
+.tmsub{color:var(--muted);margin:0 0 12px;font-size:14.5px}
+.tmpanel{position:relative;border-radius:20px;background:color-mix(in srgb,var(--z) 24%,var(--surface));border:2px solid var(--z);padding:12px 16px 14px;overflow:hidden;transition:background .4s,border-color .4s}
+.tmtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tmzone{display:inline-block;font-weight:800;font-size:clamp(34px,9vw,60px);line-height:1;background:var(--z);color:#16161A;border-radius:12px;padding:4px 14px;letter-spacing:-.02em}
+.tmname{font-size:18px;font-weight:600;margin-top:6px}
+.tmstep{color:var(--muted);font-size:14.5px;white-space:nowrap}
+.tmh h2{font-size:20px}
+.tmclock{font-weight:800;font-size:clamp(76px,23vw,180px);line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.04em;text-align:center;margin:12px 0 4px;cursor:pointer;user-select:none}
+.tmcad{display:flex;justify-content:center;gap:8px;align-items:baseline;font-size:17px}
+.tmcad b{font-size:40px;line-height:1;font-weight:800}
+.tmwatt{text-align:center;font-weight:800;font-size:26px;margin-top:4px}
+.tmwatt small{font-weight:500;font-size:14px;color:var(--muted)}
+.tmbar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin-top:14px;overflow:hidden}
+.tmbar i{display:block;height:100%;width:0;background:var(--z)}
+.tmwarn{position:absolute;inset:0;pointer-events:none;opacity:0;background:var(--nz,#fff)}
+.tmpanel.alert{border-color:var(--nz)}
+.tmpanel.alert .tmwarn{animation:tmflash 1s steps(2,end) infinite}
+@keyframes tmflash{0%{opacity:0}50%{opacity:.85}}
+.tmhint{margin-top:12px;padding:13px 15px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--z);font-size:18px;font-weight:600;line-height:1.35}
+.tmhint.new{animation:tmpop .6s}
+@keyframes tmpop{0%{background:color-mix(in srgb,var(--z) 40%,var(--surface))}100%{background:var(--surface)}}
+.tmnext{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:12px;padding:11px 15px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.tmnext .lab{color:var(--muted);font-size:13.5px}.tmnext .val{font-weight:600;font-size:17px}
+.tmnext .in{font-weight:800;font-size:28px;font-variant-numeric:tabular-nums}
+.tmpanel.alert~.tmnext{border-color:var(--nz);box-shadow:0 0 0 2px var(--nz)}
+.tmtlw{position:relative;margin-top:18px}
+.tmtl{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px}
+.tmtl div{opacity:.5}.tmtl div.done{opacity:.22}.tmtl div.cur{opacity:1}
+#tmSeek{position:absolute;left:-11px;right:-11px;top:-8px;bottom:-8px;width:calc(100% + 22px);margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:none}
+#tmSeek::-webkit-slider-runnable-track{background:transparent;height:50px}
+#tmSeek::-moz-range-track{background:transparent;height:50px}
+#tmSeek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:50px;border-radius:8px;background:var(--ink);border:4px solid var(--bg)}
+#tmSeek::-moz-range-thumb{width:14px;height:44px;border-radius:8px;background:var(--ink);border:4px solid var(--bg)}
+.tmtot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--muted);font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}
+.tmtot b{color:var(--ink);font-size:28px;font-weight:800;margin-right:3px}
+.tmnudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.tmctl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:10px}
+.tmw .bigb{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:17px;font-family:inherit;cursor:pointer}
+.tmnudge .bigb{min-height:44px;font-size:15px}
+.tmw .bigb:active{transform:translateY(1px)}
+#tmGo{background:#2F9E44;border-color:#2F9E44;color:#fff;font-size:21px}
+#tmGo.pause{background:#F5B02A;border-color:#F5B02A;color:#2a1a00}
+.tmopts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:14.5px}
+.tmopts label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.tmw h3{font-size:18px;margin:22px 0 6px}
+.tmlist{list-style:none;margin:0;padding:0}
+.tmlist li{display:grid;grid-template-columns:auto 46px 1fr auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}
+.tmlist li.cur{background:var(--surface-2)}
+.tmlist li.done{color:var(--muted)}
+.tmlist .t{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap;width:5.6em}
+.tmlist .z{font-weight:800;text-align:center;border-radius:6px;padding:2px 0;color:#16161A}
+.tmlist .d{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.tmlist.ed li{grid-template-columns:46px 1fr auto auto;cursor:default}
+.tmlist .x{min-height:36px;min-width:36px;border:0;background:transparent;color:var(--muted);font-size:17px;cursor:pointer}
+.tmres{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tmres input{font-weight:600;font-size:20px;font-family:inherit;width:8em;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tmres .ftp{margin:10px 0;font-size:18px}.tmres .ftp b{font-size:34px;font-weight:800}
+.tmres table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14.5px}
+.tmres td,.tmres th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.tmadd{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 16px}
+.tmadd h3{margin:0 0 10px}
+.tmadd label.l{display:block;color:var(--muted);font-size:14px;margin:10px 0 5px}
+.tmadd textarea,.tmadd input[type=text],.tmadd input[type=number],.tmadd select{width:100%;font-size:16px;line-height:1.4;font-family:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tmadd textarea{min-height:140px;resize:vertical}
+.tmadd .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tmadd .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tmadd .st{color:var(--muted);font-size:14px;margin:10px 0 0}
+.tmadd .pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tmzp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.tmzp button{min-height:46px;font-weight:800;font-size:18px;font-family:inherit;border:2px solid var(--zc);background:transparent;color:var(--ink);border-radius:10px;padding:0;cursor:pointer}
+.tmzp button.on{background:var(--zc);color:#16161A}
+.tmdel{margin-top:14px;width:100%;min-height:46px;color:#E0393E!important}
+.tmnote{color:var(--muted);font-size:13px;margin-top:12px}
+#tmPill{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:8px;align-items:center;padding:9px 14px;border-radius:999px;border:2px solid var(--z,#888);background:var(--surface);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+#tmPill i{font-style:normal;background:var(--z,#888);color:#16161A;border-radius:6px;padding:0 6px}
+@media (prefers-reduced-motion:reduce){.tmpanel.alert .tmwarn{animation:none;opacity:.35}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="#/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 20 L8 12 L12 16 L18 6 L26 18" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2.6" fill="var(--hr)"/></svg><b>Dziennik treningowy</b></a>
-  <nav class="tabs" aria-label="Widoki"><a href="#/" data-v="list">Treningi</a><a href="#/kalendarz" data-v="cal">Kalendarz</a><a href="#/dyspozycja" data-v="disp">Plan</a></nav>
+  <nav class="tabs" aria-label="Widoki"><a href="#/" data-v="list">Treningi</a><a href="#/kalendarz" data-v="cal">Kalendarz</a><a href="#/dyspozycja" data-v="disp">Plan</a><a href="#/timer" data-v="timer">Timer</a></nav>
   <div class="who" id="who"></div>
   <button class="btn ghost impbtn" id="impBtn" hidden onclick="openImport()" aria-label="Import treningów" title="Import treningów (automatyczny z Dysku)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13l2.5 2.5 2.5-2.5"/></svg><span class="lbl">Import</span></button>
   <button class="btn ghost chatbtn" id="chatBtn" hidden onclick="openChat()" aria-label="Wiadomości i zmiany w planie"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span class="lbl">Wiadomości</span><b class="cbadge" id="chatBadge" hidden>0</b></button>
@@ -1484,7 +1571,7 @@ async function boot(){
 }
 function applyInit(d){
   S.me={role:d.role,isOwner:d.role==='athlete',name:d.names[d.role]};
-  S.names=d.names;S.coachLink=d.coachLink||null;S.importInfo=d.importInfo||null;S.rest=d.restHr||{};S.plan=d.planning||[];S.ratings=d.ratings||{};S.ai=d.ai||null;S.chat=d.chat||[];S.chatSeen=d.chatSeen||0;
+  S.names=d.names;S.coachLink=d.coachLink||null;S.importInfo=d.importInfo||null;S.rest=d.restHr||{};S.plan=d.planning||[];S.ratings=d.ratings||{};S.timers=d.timers||[];S.ai=d.ai||null;S.chat=d.chat||[];S.chatSeen=d.chatSeen||0;
   S.settings={...DEFAULTS,...(d.settings||{})};
   S.acts=new Map(d.activities.map(a=>[a.id,a]));
   S.comments=d.comments;S.state=d.seen||{since:Date.now(),seen:{}};S.coachSeen=d.coachSeen||null;S.stamp=d.stamp;
@@ -1527,7 +1614,7 @@ function stCachePut(id,v){try{const t=JSON.stringify(v);if(t.length>600000)retur
 function applyInitSoft(d,fromBoot){
   if(fromBoot){S.me={role:d.role,isOwner:d.role==='athlete',name:d.names[d.role]};S.names=d.names;S.coachLink=d.coachLink||null;S.importInfo=d.importInfo||null;S.state=d.seen||S.state;S.ai=d.ai||null;}
   const r=route();const prev=r.view==='act'?S.acts.get(r.id):null;
-  S.settings={...DEFAULTS,...(d.settings||{})};S.acts=new Map(d.activities.map(a=>[a.id,a]));S.comments=d.comments;S.stamp=d.stamp;if(d.coachSeen)S.coachSeen=d.coachSeen;S.rest=d.restHr||S.rest||{};S.plan=d.planning||S.plan||[];S.ratings=d.ratings||S.ratings||{};if(d.ai)S.ai=d.ai;if(d.chat)setChat(d.chat,d.chatSeen,false);
+  S.settings={...DEFAULTS,...(d.settings||{})};S.acts=new Map(d.activities.map(a=>[a.id,a]));S.comments=d.comments;S.stamp=d.stamp;if(d.coachSeen)S.coachSeen=d.coachSeen;S.rest=d.restHr||S.rest||{};S.plan=d.planning||S.plan||[];S.ratings=d.ratings||S.ratings||{};S.timers=d.timers||S.timers||[];if(d.ai)S.ai=d.ai;if(d.chat)setChat(d.chat,d.chatSeen,false);
   if(r.view==='act'&&prev&&S.acts.get(r.id)&&prev.name===S.acts.get(r.id).name&&prev.desc===S.acts.get(r.id).desc)softRender();else render();
 }
 function showLogin(msg){
@@ -1537,7 +1624,7 @@ function showLogin(msg){
   const go=async()=>{const v=$('#kodin').value.trim();if(!v)return;S.key=v;try{const d=await api('init');try{localStorage.setItem('dt_key',v);}catch(e){}applyInit(d);setInterval(()=>{if(document.visibilityState==='visible')sync();},45000);}catch(e){showLogin(e.message==='auth'?'Ten kod dostępu jest nieprawidłowy.':e.message);}};
   $('#kodok').onclick=go;$('#kodin').onkeydown=e=>{if(e.key==='Enter')go();};$('#kodin').focus();
 }
-function goLocal(){S.rest={};S.plan=[];S.ratings={};S.local=true;S.ready=true;S.me={role:'athlete',isOwner:true,name:'Ty'};S.names={athlete:'Zawodnik',coach:'Trener'};S.state={since:0,seen:{}};render();}
+function goLocal(){S.rest={};S.plan=[];S.ratings={};S.timers=S.timers||[];S.local=true;S.ready=true;S.me={role:'athlete',isOwner:true,name:'Ty'};S.names={athlete:'Zawodnik',coach:'Trener'};S.state={since:0,seen:{}};render();}
 let softT;function softRender(full){clearTimeout(softT);softT=setTimeout(()=>{
   const r=route();
   if(r.view==='act'&&!full){renderComments();}
@@ -1616,7 +1703,7 @@ async function downloadFit(a){
 
 /* ===== Nawigacja ===== */
 function go(h){if(V&&V.fs){V.fs=false;document.body.classList.remove('noscroll');try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}S.route=h;scrollTo(0,0);render();}
-function route(){const h=(S.route||'#/').replace(/^#\/?/,'');const m=h.match(/^a\/(.+)$/);if(m)return{view:'act',id:decodeURIComponent(m[1])};const c=h.match(/^kalendarz(?:\/(\d{4}-\d{1,2}))?$/);if(c)return{view:'cal',ym:c[1]};if(h==='claude')return{view:'list'};const dw=h.match(/^dyspozycja\/t\/(\d{4}-\d{2}-\d{2})$/);if(dw)return{view:'disp',week:dw[1]};const dp=h.match(/^dyspozycja(?:\/(\d{4}-\d{1,2}))?$/);if(dp)return{view:'disp',ym:dp[1]};return{view:'list'};}
+function route(){const h=(S.route||'#/').replace(/^#\/?/,'');const m=h.match(/^a\/(.+)$/);if(m)return{view:'act',id:decodeURIComponent(m[1])};const tmr=h.match(/^timer(?:\/(.+))?$/);if(tmr)return{view:'timer',id:tmr[1]?decodeURIComponent(tmr[1]):null};const c=h.match(/^kalendarz(?:\/(\d{4}-\d{1,2}))?$/);if(c)return{view:'cal',ym:c[1]};if(h==='claude')return{view:'list'};const dw=h.match(/^dyspozycja\/t\/(\d{4}-\d{2}-\d{2})$/);if(dw)return{view:'disp',week:dw[1]};const dp=h.match(/^dyspozycja(?:\/(\d{4}-\d{1,2}))?$/);if(dp)return{view:'disp',ym:dp[1]};return{view:'list'};}
 
 function render(){
   // ten sam widok przerysowany po zapisie/synchronizacji – zostań w tym samym miejscu strony
@@ -1631,8 +1718,11 @@ function renderInner(){
   const main=$('#main');
   if(!S.ready){main.innerHTML='<div class="wrap loading">Wczytuję dziennik…</div>';return;}
   const r=route();
+  // timer w trakcie – synchronizacja nie przerysowuje ekranu (zegar odświeża się sam)
+  if(r.view==='timer'&&TM.running&&$('#tmPanel')){document.querySelectorAll('.tabs a').forEach(t=>t.setAttribute('aria-current',t.dataset.v==='timer'?'page':'false'));return;}
   if(r.view==='act'){const a=S.acts.get(r.id);if(!a){main.innerHTML='<div class="wrap loading">Nie znaleziono tej aktywności. <a href="#/">Wróć do listy</a></div>';return;}renderAct(a);}
   else if(r.view==='cal')renderCalendar(r.ym);
+  else if(r.view==='timer')renderTimer(r.id);
   else if(r.view==='claude')renderClaudeTab();
   else if(r.view==='disp'){if(r.week)renderDispWeek(r.week);else if(!r.ym&&getDispView()==='week')renderDispWeek(null);else renderDisp(r.ym);}
   else renderList();
@@ -3231,6 +3321,310 @@ function openSettings(){
     S.settings=next;d.close();toast('Zapisano ustawienia.');render();
   };
 }
+
+
+/* ===== Timer treningu na trenażerze: odliczanie etapów w kolorze strefy ===== */
+const TM={sel:null,P:[],start:[],TOTAL:1,el:0,running:false,t0:0,base:0,raf:0,lastIdx:-1,lastBeep:-1,lastHint:'',wl:null,ac:null,drag:false,
+  add:false,mode:'paste',draft:null,pst:[],pz:'S1',snd:true,vib:true,delArm:false,busy:false,avg:''};
+try{const o=JSON.parse(localStorage.getItem('dt_tmopt')||'{}');if(o.snd===false)TM.snd=false;if(o.vib===false)TM.vib=false;}catch(e){}
+const TM_WARN=5;
+const TM_ZNAME={S1:'Regeneracja',S2:'Wytrzymałość',S3:'Tempo',S4:'Próg',S5:'VO2max',S6:'Beztlenowa',S7:'Sprint'};
+const TM_CAD={S1:'90+',S2:'85+',S3:'80+',S4:'85–95',S5:'90–100',S6:'95+',S7:'100+'};
+const tmCol=z=>ZCOL[Math.max(0,ZN7.indexOf(z))];
+const tmFmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const tmFmtM=m=>{const t=Math.round(m*60),mm=Math.floor(t/60),ss=t%60;return mm?mm+' min'+(ss?' '+ss+' s':''):ss+' s';};
+/** Zakres mocy strefy wg Twojego FTP (lub stref wpisanych ręcznie w ustawieniach). */
+function tmZoneW(z){try{const q=zonesFor('ride','pw')[ZN7.indexOf(z)];if(!q)return'';return q.hi===Infinity?`> ${Math.round(q.lo)} W`:q.lo===0?`do ${Math.round(q.hi)} W`:`${Math.round(q.lo)}–${Math.round(q.hi)} W`;}catch(e){return'';}}
+function tmNorm(x){
+  if(!x||!Array.isArray(x.p))return null;
+  const s=(v,n)=>String(v??'').trim().slice(0,n);
+  const p=x.p.map(st=>{
+    if(!st||typeof st!=='object')return null;
+    let z=String(st.z||'S1').toUpperCase().replace(/[^S0-9]/g,'');if(!/^S[1-7]$/.test(z))z='S1';
+    const m=Math.round(Number(st.m)*60)/60;if(!(m>0&&m<=240))return null;
+    const h=(Array.isArray(st.h)?st.h:[]).map(q=>Array.isArray(q)?[Number(q[0]),s(q[1],160)]:[Number(q&&q.s),s(q&&q.t,160)])
+      .filter(q=>q[0]>=0&&q[0]<m*60&&q[1]).map(q=>[Math.round(q[0]),q[1]]).sort((a,b)=>a[0]-b[0]);
+    return{z,m,c:s(st.c,20)||'–',w:s(st.w,24),n:s(st.n,40)||'Etap',h};
+  }).filter(Boolean);
+  if(!p.length)return null;
+  return{id:String(x.id||''),t:s(x.t,40)||'Trening',sub:s(x.sub,200),ftp:!!x.ftp,p,created:Number(x.created)||0,author:x.author||'',note:s(x.note,240)};
+}
+const tmList=()=>(S.timers||[]).map(tmNorm).filter(Boolean).sort((a,b)=>(b.created||0)-(a.created||0));
+const tmTotal=w=>w.p.reduce((a,x)=>a+x.m,0);
+/** Podpowiedzi etapu: od trenera albo domyślne (co robić teraz i zapowiedź następnego minutę przed końcem). */
+function tmHints(i){const p=TM.P[i],nx=TM.P[i+1];if(p.h.length)return p.h;
+  const w=p.w||tmZoneW(p.z),h=[[0,`${p.n}: ${p.z}, kadencja ${p.c}${w?', '+w:''}.`]];
+  if(nx&&p.m>=2)h.push([Math.round(p.m*60)-60,`Za minutę ${nx.z} · ${tmFmtM(nx.m)}, kadencja ${nx.c}.`]);return h;}
+function tmSet(w){
+  tmStopRaf();TM.running=false;tmRelease();
+  TM.sel=w;TM.P=w.p;TM.start=[];let acc=0;TM.P.forEach(p=>{TM.start.push(acc);acc+=p.m*60;});TM.TOTAL=acc||1;
+  TM.el=0;TM.lastIdx=-1;TM.lastBeep=-1;TM.lastHint='';TM.delArm=false;
+  try{localStorage.setItem('dt_tmsel',w.id);}catch(e){}
+}
+function tmIdx(e){for(let i=TM.P.length-1;i>=0;i--)if(e>=TM.start[i])return i;return 0;}
+function tmState(){
+  const done=TM.el>=TM.TOTAL,i=done?TM.P.length-1:tmIdx(TM.el),p=TM.P[i];
+  const rem=done?0:TM.start[i]+p.m*60-TM.el,into=TM.el-TM.start[i];
+  let ht='';tmHints(i).forEach(x=>{if(into>=x[0])ht=x[1];});
+  if(done)ht=TM.sel.ftp?'Brawo! Wpisz średnią moc z testu w sekcji „Wynik testu”.':'Brawo! Trening zrobiony.';
+  return{done,i,p,rem,nx:TM.P[i+1],ht,into};
+}
+function tmTone(f,d,when){if(!TM.snd||!TM.ac)return;try{const o=TM.ac.createOscillator(),g=TM.ac.createGain();o.frequency.value=f;o.connect(g);g.connect(TM.ac.destination);
+  const t=TM.ac.currentTime+(when||0);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05);}catch(e){}}
+function tmVib(p){if(TM.vib&&navigator.vibrate)try{navigator.vibrate(p);}catch(e){}}
+async function tmLock(){try{if(navigator.wakeLock&&!TM.wl)TM.wl=await navigator.wakeLock.request('screen');}catch(e){}}
+function tmRelease(){try{TM.wl&&TM.wl.release();}catch(e){}TM.wl=null;}
+function tmStopRaf(){cancelAnimationFrame(TM.raf);TM.raf=0;}
+/** Jeden krok zegara: sygnały i przejścia etapów działają także wtedy, gdy oglądasz inną zakładkę. */
+function tmTick(){
+  if(!TM.sel)return;
+  const st=tmState();
+  if(TM.running){
+    if(st.i!==TM.lastIdx&&TM.lastIdx!==-1&&!st.done){tmTone(1200,.25);tmTone(1200,.25,.3);tmTone(1600,.5,.6);tmVib([300,100,300,100,500]);}
+    const r=Math.ceil(st.rem);
+    if(st.nx&&r===TM_WARN&&TM.lastBeep!==st.i*1000+r){TM.lastBeep=st.i*1000+r;tmTone(880,.3);tmTone(880,.3,.4);tmVib([400,150,400]);}
+    if(st.nx&&r<=3&&r>=1&&TM.lastBeep!==st.i*1000+r){TM.lastBeep=st.i*1000+r;tmTone(990,.15);}
+    if(st.ht&&st.ht!==TM.lastHint&&!st.done&&st.into>1&&st.i===TM.lastIdx)tmTone(700,.12);
+  }
+  TM.lastIdx=st.i;
+  if(st.done&&TM.running){TM.running=false;tmStopRaf();tmRelease();tmTone(660,.3);tmTone(880,.3,.35);tmTone(1320,.7,.7);tmVib([500,200,500]);}
+  tmDraw(st);tmPill(st);
+  TM.lastHint=st.ht;
+}
+function tmLoop(){TM.el=Math.min(TM.TOTAL,TM.base+(performance.now()-TM.t0)/1000);tmTick();if(TM.running)TM.raf=requestAnimationFrame(tmLoop);}
+function tmGo(){
+  try{TM.ac=TM.ac||new(window.AudioContext||window.webkitAudioContext)();TM.ac.resume();}catch(e){}
+  if(TM.el>=TM.TOTAL)TM.el=0;
+  TM.running=true;TM.base=TM.el;TM.t0=performance.now();TM.lastIdx=tmIdx(TM.el);tmLock();tmStopRaf();tmLoop();
+}
+function tmPause(){TM.running=false;tmStopRaf();tmRelease();tmTick();}
+function tmJump(e){
+  TM.el=Math.max(0,Math.min(TM.TOTAL,e));
+  if(TM.running){TM.base=TM.el;TM.t0=performance.now();}
+  TM.lastIdx=tmIdx(TM.el);TM.lastBeep=-1;tmTick();
+}
+function tmGoLabel(){return TM.running?'Pauza':TM.el>=TM.TOTAL?'Jeszcze raz':TM.el>0?'Wznów':'Start';}
+function tmDraw(st){
+  const pn=$('#tmPanel');if(!pn)return;st=st||tmState();
+  const {done,i,p,rem,nx,ht}=st,root=$('.tmw');
+  root.style.setProperty('--z',tmCol(p.z));document.body.classList.toggle('tmrun',TM.running);
+  $('#tmZone').textContent=done?'Koniec':p.z;
+  $('#tmName').textContent=done?'Trening ukończony':p.n;
+  $('#tmStep').textContent=`Etap ${i+1} / ${TM.P.length}`;
+  $('#tmClock').textContent=tmFmt(rem);
+  $('#tmCad').textContent=p.c;
+  const w=p.w||tmZoneW(p.z);$('#tmWatt').innerHTML=w?esc(w)+(p.w?'':' <small>wg FTP</small>'):'';
+  const hn=$('#tmHint');hn.hidden=!ht;if(hn.textContent!==ht){hn.textContent=ht;hn.classList.remove('new');void hn.offsetWidth;hn.classList.add('new');}
+  $('#tmBar').style.width=(done?100:(1-rem/(p.m*60))*100)+'%';
+  const alert=!done&&TM.running&&nx&&rem<=TM_WARN;pn.classList.toggle('alert',!!alert);
+  if(nx){root.style.setProperty('--nz',tmCol(nx.z));$('#tmNlab').textContent=alert?'Za chwilę zmiana!':'Następnie';
+    const nw=nx.w||tmZoneW(nx.z);$('#tmNval').textContent=`${nx.z} · ${tmFmtM(nx.m)} · kad. ${nx.c}${nw?' · '+nw:''}`;$('#tmNin').textContent=alert?tmFmt(rem):'';}
+  else{$('#tmNlab').textContent=done?'Brawo!':'Ostatni etap';$('#tmNval').textContent=done?`${Math.round(TM.TOTAL/60)} min za Tobą`:'Potem koniec treningu';$('#tmNin').textContent='';}
+  document.querySelectorAll('#tmTl div').forEach((s,k)=>{s.className=k<i?'done':k===i?'cur':'';});
+  document.querySelectorAll('#tmList li').forEach((s,k)=>{s.className=k<i||done?'done':k===i?'cur':'';});
+  const sk=$('#tmSeek');if(sk&&!TM.drag)sk.value=Math.floor(TM.el);
+  $('#tmPct').textContent=Math.floor(TM.el/TM.TOTAL*100)+'%';
+  $('#tmEl').textContent=tmFmt(TM.el);$('#tmLeft').textContent='pozostało '+tmFmt(TM.TOTAL-TM.el);
+  const g=$('#tmGo');g.textContent=tmGoLabel();g.classList.toggle('pause',TM.running);
+}
+/** Mały licznik w rogu, gdy timer chodzi, a oglądasz inną zakładkę. */
+function tmPill(st){
+  let el=$('#tmPill');const show=TM.running&&!$('#tmPanel');
+  if(!show){if(el)el.remove();return;}
+  if(!el){el=document.createElement('button');el.id='tmPill';el.type='button';el.title='Wróć do timera';el.onclick=()=>go('#/timer');document.body.appendChild(el);}
+  el.style.setProperty('--z',tmCol(st.p.z));el.innerHTML=`<i>${st.p.z}</i>${tmFmt(st.rem)}`;
+}
+function tmStageList(pl){let t=0;return pl.map((p,i)=>{const a=t;t+=p.m*60;const w=p.w||tmZoneW(p.z);
+  return `<li data-i="${i}"><span class="t">${tmFmt(a)}–${tmFmt(t)}</span><span class="z" style="background:${tmCol(p.z)}">${p.z}</span><span>${esc(p.n)} · kad. ${esc(p.c)}${w?' · '+esc(w):''}</span><span class="d">${tmFmtM(p.m)}</span></li>`;}).join('');}
+function tmFtpTable(f){return '<tr><th>Strefa</th><th>Nazwa</th><th>Moc</th></tr>'+PWZ.map((z,i)=>`<tr><td><b style="color:${ZCOL[i]}">${z[0]}</b></td><td>${z[1]}</td><td>${z[3]>2?'powyżej '+Math.round(f*z[2]):(z[2]?Math.round(f*z[2])+'–':'do ')+Math.round(f*z[3])} W</td></tr>`).join('');}
+
+function renderTimer(id){
+  const main=$('#main');const L=tmList();
+  let w=TM.running&&TM.sel?TM.sel:null;
+  if(!w){let pick='';try{pick=localStorage.getItem('dt_tmsel')||'';}catch(e){}
+    w=(id&&L.find(x=>x.id===id))||(TM.sel&&L.find(x=>x.id===TM.sel.id))||L.find(x=>x.id===pick)||L[0]||null;
+    if(w&&(!TM.sel||TM.sel.id!==w.id||(TM.el===0&&JSON.stringify(TM.sel.p)!==JSON.stringify(w.p))))tmSet(w);
+    else if(w)TM.sel=w;
+    if(!w)TM.sel=null;}
+  const canDel=w&&(isOwner()||w.author==='coach');
+  const chips=`<nav class="tmpick" aria-label="Wybierz trening"><button type="button" class="addc" data-tmadd="1">+ Dodaj trening</button>${L.map(x=>`<button type="button" data-tm="${esc(x.id)}" class="${w&&x.id===w.id?'on':''}">${esc(x.t)}${x.author==='coach'&&isOwner()?'<span class="tmwho">trener</span>':''}</button>`).join('')}</nav>`;
+  const body=!w?`<div class="empty"><h2>Nie masz jeszcze treningów do timera</h2><p>Wklej rozpiskę od trenera albo ułóż trening sam – przycisk „+ Dodaj trening”.</p></div>`:`
+    <div class="tmh"><h2>${esc(w.t)} · ${nf(tmTotal(w),tmTotal(w)%1?1:0)} min</h2>${w.author&&w.author!==S.me.role?`<span class="muted">dodał(a): ${esc(S.names[w.author]||'')}</span>`:''}</div>
+    <p class="tmsub">${w.sub?`<b style="color:var(--ink)">${esc(w.sub)}</b> `:''}Sygnał i miganie 5 s przed zmianą etapu.</p>
+    <div class="tmpanel" id="tmPanel"><div class="tmwarn"></div>
+      <div class="tmtop"><div><span class="tmzone" id="tmZone"></span><div class="tmname" id="tmName"></div></div><div class="tmstep" id="tmStep"></div></div>
+      <div class="tmclock" id="tmClock" title="Stuknij: start / pauza"></div>
+      <div class="tmcad">kadencja <b id="tmCad"></b> obr/min</div>
+      <div class="tmwatt" id="tmWatt"></div>
+      <div class="tmbar"><i id="tmBar"></i></div>
+    </div>
+    <div class="tmctl"><button class="bigb" id="tmGo">Start</button><button class="bigb" id="tmSkip">Dalej ›</button><button class="bigb" id="tmReset">Reset</button></div>
+    <div class="tmhint" id="tmHint" hidden></div>
+    <div class="tmnext"><div><div class="lab" id="tmNlab"></div><div class="val" id="tmNval"></div></div><div class="in" id="tmNin"></div></div>
+    <div class="tmtlw"><div class="tmtl" id="tmTl">${w.p.map(p=>`<div style="flex:${p.m};background:${tmCol(p.z)}"></div>`).join('')}</div>
+      <input type="range" id="tmSeek" min="0" max="${Math.round(TM.TOTAL)}" step="1" value="0" aria-label="Przewiń trening"></div>
+    <div class="tmtot"><span id="tmEl"></span><span><b id="tmPct"></b> treningu</span><span id="tmLeft"></span></div>
+    <div class="tmnudge"><button class="bigb" data-d="-60">−1 min</button><button class="bigb" data-d="-10">−10 s</button><button class="bigb" data-d="10">+10 s</button><button class="bigb" data-d="60">+1 min</button></div>
+    <div class="tmopts"><label><input type="checkbox" id="tmSnd" ${TM.snd?'checked':''}> Dźwięk</label><label><input type="checkbox" id="tmVib" ${TM.vib?'checked':''}> Wibracja</label></div>
+    <h3>Plan</h3><ol class="tmlist" id="tmList">${tmStageList(w.p)}</ol>
+    ${w.ftp?`<h3>Wynik testu</h3><div class="tmres"><label class="muted" for="tmAvg">Średnia moc z 20 min (W)</label><br><input id="tmAvg" type="number" inputmode="numeric" min="50" max="700" placeholder="np. 265" value="${esc(TM.avg)}">
+      <div class="ftp">FTP = <b id="tmFtp">–</b> W <span class="muted" id="tmDiff"></span></div><table id="tmZt"></table>
+      ${isOwner()&&!S.local?`<button class="btn primary" id="tmFtpSave" hidden style="margin-top:12px"></button>`:''}</div>
+      <p class="tmnote">FTP = 95% średniej mocy z 20 minut. Watty w planie liczone są od obecnego FTP ${nf(S.settings.ftp)} W z ustawień.</p>`:''}
+    ${canDel?`<button class="btn tmdel" id="tmDel">Usuń ten trening</button>`:''}
+    <p class="tmnote">Ekran nie gaśnie w trakcie treningu (jeśli przeglądarka na to pozwala). Stuknij etap na liście, żeby od niego zacząć. Timer liczy dalej, gdy przejdziesz do innej zakładki.</p>`;
+  main.innerHTML=`<div class="wrap tmw">${chips}${TM.add?tmAddHtml():''}${body}</div>`;
+  bindTimer(w);
+  if(w)tmTick();
+}
+function bindTimer(w){
+  const main=$('#main');
+  main.querySelector('.tmpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.tmadd){TM.add=!TM.add;renderTimer();if(TM.add)$('.tmadd')?.scrollIntoView({block:'start'});return;}
+    if(TM.running){toast('Najpierw wciśnij Pauzę.');return;}
+    TM.add=false;go('#/timer/'+encodeURIComponent(b.dataset.tm));};
+  if(TM.add)bindTmAdd();
+  if(!w)return;
+  const sk=$('#tmSeek');
+  sk.addEventListener('pointerdown',()=>TM.drag=true);
+  ['pointerup','pointercancel','change'].forEach(ev=>sk.addEventListener(ev,()=>{TM.drag=false;}));
+  sk.addEventListener('input',()=>tmJump(+sk.value));
+  main.querySelectorAll('.tmnudge button').forEach(b=>b.onclick=()=>tmJump(TM.el+(+b.dataset.d)));
+  const tg=()=>TM.running?tmPause():tmGo();$('#tmClock').onclick=tg;$('#tmGo').onclick=tg;
+  $('#tmReset').onclick=()=>{TM.running=false;tmStopRaf();tmRelease();TM.el=0;TM.lastIdx=-1;TM.lastBeep=-1;tmTick();};
+  $('#tmSkip').onclick=()=>{const i=tmIdx(TM.el);tmJump(i+1<TM.P.length?TM.start[i+1]:TM.TOTAL);};
+  $('#tmList').onclick=e=>{const li=e.target.closest('li');if(li)tmJump(TM.start[+li.dataset.i]);};
+  const so=()=>{try{localStorage.setItem('dt_tmopt',JSON.stringify({snd:TM.snd,vib:TM.vib}));}catch(e){}};
+  $('#tmSnd').onchange=e=>{TM.snd=e.target.checked;so();};$('#tmVib').onchange=e=>{TM.vib=e.target.checked;so();};
+  const avg=$('#tmAvg');
+  if(avg){const upd=()=>{TM.avg=avg.value;const v=+avg.value,f0=S.settings.ftp||250;const ok=v>=50&&v<=700;const f=ok?Math.round(v*.95):f0;
+      $('#tmFtp').textContent=ok?f:'–';$('#tmDiff').textContent=ok?`(${f-f0>=0?'+':''}${f-f0} W względem ${f0} W)`:'';$('#tmZt').innerHTML=tmFtpTable(f);
+      const sv=$('#tmFtpSave');if(sv){sv.hidden=!ok||f===f0;sv.textContent=`Zapisz FTP ${f} W w ustawieniach`;sv.dataset.f=f;}};
+    avg.oninput=upd;upd();
+    const sv=$('#tmFtpSave');if(sv)sv.onclick=async()=>{const f=+sv.dataset.f;const next={...S.settings,ftp:f};sv.disabled=true;
+      try{await api('saveSettings',{settings:next});S.settings=next;toast(`Zapisano FTP ${f} W. Strefy mocy przeliczone.`);renderTimer();}catch(e){toast('Nie zapisano: '+e.message,6000);sv.disabled=false;}};}
+  const del=$('#tmDel');
+  if(del)del.onclick=async()=>{
+    if(TM.running){toast('Najpierw wciśnij Pauzę.');return;}
+    if(!TM.delArm){TM.delArm=true;del.textContent='Na pewno? Stuknij jeszcze raz';setTimeout(()=>{TM.delArm=false;if(del.isConnected)del.textContent='Usuń ten trening';},4000);return;}
+    TM.delArm=false;del.disabled=true;
+    try{if(!S.local)await api('timerDelete',{id:w.id});S.timers=(S.timers||[]).filter(x=>x.id!==w.id);TM.sel=null;toast('Usunięto: '+w.t);go('#/timer');}
+    catch(e){toast('Nie usunięto: '+e.message,6000);del.disabled=false;}};
+}
+
+/* --- dodawanie treningu: wklejona rozpiska trenera albo własny plan etapów --- */
+function tmAddHtml(){
+  const d=TM.draft;
+  return `<section class="tmadd"><h3>Nowy trening</h3>
+    <div class="seg" role="tablist"><button type="button" data-tmm="paste" aria-pressed="${TM.mode==='paste'}">Wklej od trenera</button><button type="button" data-tmm="plan" aria-pressed="${TM.mode==='plan'}">Zaplanuj sam</button></div>
+    ${TM.mode==='paste'?`
+      <label class="l" for="tmPaste">Wklej rozpiskę (np. z WhatsAppa)</label>
+      <textarea id="tmPaste" placeholder="np.&#10;14 min rozgrzewki s1-s2 / zaczynasz 3 min w S1 później s2 / kadencja +85&#10;2 min S3 /kadencja+80/ wprowadzenie&#10;2 min S1 /kadencja +90/&#10;..."></textarea>
+      <label class="l" for="tmShot">albo dodaj zrzut ekranu rozpiski</label><input id="tmShot" type="file" accept="image/*">
+      <div class="row"><button type="button" class="btn pri" id="tmBuild">Ułóż timer</button><button type="button" class="btn" data-tmx="1">Anuluj</button></div>
+      <p class="st" id="tmSt"></p>
+      ${d?`<div id="tmDraft"><label class="l" for="tmDname">Nazwa treningu</label><input type="text" id="tmDname" maxlength="40" value="${esc(d.t)}">
+        <p class="st">${d.p.length} etapów · ${nf(tmTotal(d),1)} min${d.note?' · '+esc(d.note):''}</p><ol class="tmlist">${tmStageList(d.p)}</ol>
+        <div class="row"><button type="button" class="btn pri" id="tmDsave">Zapisz i otwórz</button><button type="button" class="btn" id="tmDdrop">Odrzuć</button></div></div>`:''}`
+    :`
+      <label class="l">Strefa (moc wg FTP ${nf(S.settings.ftp)} W)</label>
+      <div class="tmzp" id="tmZp">${ZN7.map((z,i)=>`<button type="button" data-z="${z}" style="--zc:${ZCOL[i]}" class="${z===TM.pz?'on':''}" title="${esc(PWZ[i][1]+' · '+tmZoneW(z))}">${z}</button>`).join('')}</div>
+      <p class="st" id="tmZinfo">${esc(PWZ[ZN7.indexOf(TM.pz)][1])} · ${esc(tmZoneW(TM.pz))}</p>
+      <div class="grid2">
+        <div><label class="l" for="tmPmin">Czas w strefie (min)</label><input type="number" id="tmPmin" inputmode="numeric" min="0" max="240" value="5"></div>
+        <div><label class="l" for="tmPsec">+ sekundy</label><select id="tmPsec"><option value="0">0 s</option><option value="15">15 s</option><option value="30">30 s</option><option value="45">45 s</option></select></div>
+        <div><label class="l" for="tmPcad">Kadencja</label><input type="text" id="tmPcad" maxlength="12" value="${esc(TM_CAD[TM.pz])}"></div>
+        <div><label class="l" for="tmPw">Moc (opcjonalnie)</label><input type="text" id="tmPw" maxlength="16" placeholder="${esc(tmZoneW(TM.pz)||'np. 200–240 W')}"></div>
+      </div>
+      <label class="l" for="tmPn">Nazwa etapu (opcjonalnie)</label><input type="text" id="tmPn" maxlength="40" placeholder="${esc(TM_ZNAME[TM.pz])}">
+      <div class="row"><button type="button" class="btn pri" id="tmPadd">+ Dodaj etap</button><button type="button" class="btn" id="tmPrep" ${TM.pst.length<2?'disabled':''}>Powtórz 2 ostatnie</button></div>
+      <p class="st">${TM.pst.length?`${TM.pst.length} etapów · razem ${tmFmt(TM.pst.reduce((a,p)=>a+p.m,0)*60)} min`:'Brak etapów. Wybierz strefę, czas i dodaj pierwszy etap.'}</p>
+      <ol class="tmlist ed" id="tmPlist">${TM.pst.map((p,i)=>`<li><span class="z" style="background:${tmCol(p.z)}">${p.z}</span><span>${esc(p.n)} · kad. ${esc(p.c)}${p.w?' · '+esc(p.w):''}</span><span class="d">${tmFmtM(p.m)}</span><button type="button" class="x" data-x="${i}" aria-label="Usuń etap">✕</button></li>`).join('')}</ol>
+      <label class="l" for="tmPname">Nazwa treningu</label><input type="text" id="tmPname" maxlength="40" placeholder="np. Trening S3 2×7">
+      <div class="row"><button type="button" class="btn pri" id="tmPsave" ${TM.pst.length?'':'disabled'}>Zapisz i otwórz</button><button type="button" class="btn" data-tmx="1">Anuluj</button></div>`}
+  </section>`;
+}
+function bindTmAdd(){
+  const box=$('.tmadd');
+  box.querySelectorAll('[data-tmm]').forEach(b=>b.onclick=()=>{TM.mode=b.dataset.tmm;renderTimer();});
+  box.querySelectorAll('[data-tmx]').forEach(b=>b.onclick=()=>{TM.add=false;TM.draft=null;renderTimer();});
+  if(TM.mode==='paste'){
+    const bt=$('#tmBuild');bt.onclick=()=>tmBuild(bt);
+    const ds=$('#tmDsave');if(ds)ds.onclick=()=>{const d=TM.draft;d.t=$('#tmDname').value.trim().slice(0,40)||d.t;tmSaveNew(d,ds,()=>{TM.draft=null;});};
+    const dd=$('#tmDdrop');if(dd)dd.onclick=()=>{TM.draft=null;renderTimer();};
+    return;
+  }
+  $('#tmZp').onclick=e=>{const b=e.target.closest('button');if(!b)return;TM.pz=b.dataset.z;
+    box.querySelectorAll('#tmZp button').forEach(x=>x.classList.toggle('on',x===b));$('#tmPcad').value=TM_CAD[TM.pz];$('#tmPn').placeholder=TM_ZNAME[TM.pz];
+    $('#tmPw').placeholder=tmZoneW(TM.pz)||'np. 200–240 W';$('#tmZinfo').textContent=PWZ[ZN7.indexOf(TM.pz)][1]+' · '+tmZoneW(TM.pz);};
+  $('#tmPlist').onclick=e=>{const b=e.target.closest('[data-x]');if(b){TM.pst.splice(+b.dataset.x,1);renderTimer();}};
+  $('#tmPadd').onclick=()=>{const m=(Math.max(0,+$('#tmPmin').value||0)*60+(+$('#tmPsec').value))/60;
+    if(!(m>0)){toast('Podaj czas w strefie.');return;}
+    const c=$('#tmPcad').value.trim()||'–';TM_CAD[TM.pz]=c;
+    TM.pst.push({z:TM.pz,m,c,w:$('#tmPw').value.trim(),n:$('#tmPn').value.trim()||TM_ZNAME[TM.pz],h:[]});renderTimer();$('#tmPadd')?.scrollIntoView({block:'center'});};
+  $('#tmPrep').onclick=()=>{if(TM.pst.length>=2){TM.pst.push(...TM.pst.slice(-2).map(p=>({...p})));renderTimer();}};
+  $('#tmPsave').onclick=()=>{if(!TM.pst.length)return;const w=tmNorm({t:$('#tmPname').value.trim()||'Mój trening',p:TM.pst});if(w)tmSaveNew(w,$('#tmPsave'),()=>{TM.pst=[];});};
+}
+async function tmSaveNew(w,btn,after){
+  btn.disabled=true;
+  const item={t:w.t,sub:w.sub,ftp:w.ftp,p:w.p.map(s=>({z:s.z,m:s.m,c:s.c,w:s.w,n:s.n,h:s.h}))};
+  try{
+    const saved=S.local?{...item,id:'t'+Date.now().toString(36),created:Date.now(),author:S.me.role}:await api('timerSave',{item});
+    S.timers=(S.timers||[]).filter(x=>x.id!==saved.id).concat([saved]);
+    after&&after();TM.add=false;tmSet(tmNorm(saved));toast('Zapisano: '+saved.t+(isOwner()?'':' – zawodnik zobaczy go w zakładce Timer.'),5000);go('#/timer/'+encodeURIComponent(saved.id));
+  }catch(e){toast('Nie zapisano: '+e.message,6000);btn.disabled=false;}
+}
+/** Zdjęcie rozpiski zmniejszone do rozsądnego rozmiaru (szybsze wysyłanie). */
+async function tmImage(file){
+  const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return{mt:'image/jpeg',b64:c.toDataURL('image/jpeg',.85).split(',')[1]};
+}
+async function tmBuild(bt){
+  const txt=$('#tmPaste').value.trim(),f=$('#tmShot').files&&$('#tmShot').files[0];const st=$('#tmSt');
+  if(!txt&&!f){st.textContent='Wklej rozpiskę albo dodaj zrzut ekranu.';return;}
+  bt.disabled=true;st.textContent='Claude układa timer… (kilka–kilkanaście sekund)';
+  let r=null,msg='';
+  try{
+    if(S.local)throw new Error('NOKEY');
+    const p={text:txt};if(f)p.image=await tmImage(f);
+    r=await api('timerParse',p);
+  }catch(e){
+    if(e.message==='NOKEY'){if(txt){r=tmParseLocal(txt);msg='Ułożone prostszą metodą (bez Claude – brak klucza ANTHROPIC_API_KEY). Sprawdź etapy.';}else msg='Odczyt zrzutu ekranu wymaga klucza Claude (ANTHROPIC_API_KEY). Wklej rozpiskę jako tekst.';}
+    else if(txt){r=tmParseLocal(txt);msg='Claude nie odpowiedział ('+e.message+'). Ułożone prostszą metodą – sprawdź etapy.';}
+    else msg=e.message;
+  }
+  bt.disabled=false;
+  if(!r){st.textContent=msg;return;}
+  const w=tmNorm({t:r.title,sub:r.sub,ftp:r.ftp,note:[r.note,msg].filter(Boolean).join(' '),p:Array.isArray(r.stages)?r.stages:[]});
+  if(!w){st.textContent='Nie znalazłem etapów z czasem. Sprawdź rozpiskę.';return;}
+  TM.draft=w;const keep=txt;renderTimer();const ta=$('#tmPaste');if(ta)ta.value=keep;$('#tmDraft')?.scrollIntoView({block:'start',behavior:'smooth'});
+}
+/** Prosty odczyt rozpiski bez Claude: każda linia z czasem to etap. */
+function tmParseLocal(txt){
+  const st=[];let goal=0;const zw=u=>{const z=zonesFor('ride','pw');const k=z.findIndex(q=>u<q.hi);return ZN7[k<0?6:k];};
+  txt.split(/\n+/).forEach(l=>{
+    const gm=l.match(/czas\w*\s*(\d+)\s*min/i);if(gm&&!/\bs\s?[1-7]\b.*\bs\s?[1-7]\b/i.test(l)&&!/kadencj/i.test(l)){goal=+gm[1];return;}
+    const reps=l.match(/(\d+)\s*[x×]\s*\(([^)]+)\)/i);
+    if(reps){const n=Math.min(20,+reps[1]);const inner=tmParseLocal(reps[2].split('/').join('\n')).stages;for(let k=0;k<n;k++)inner.forEach(s=>st.push({...s,h:[]}));return;}
+    const mm=l.match(/(\d+(?:[.,]\d+)?)\s*(min|sek|s)\b/i);if(!mm)return;
+    let m=parseFloat(mm[1].replace(',','.'));if(/^s/i.test(mm[2]))m/=60;
+    const zs=[...l.matchAll(/\bs\s?([1-7])\b/gi)].map(x=>'S'+x[1]);
+    const cad=(l.match(/kadencj\w*\s*\+?\s*(\d{2,3})/i)||[])[1];
+    const wr=l.match(/(\d{2,3})\s*(?:-|–|do)\s*(\d{2,3})\s*w?/i),mx=/\bmax/i.test(l);
+    let z=zs[0]||'S1',w='';
+    if(wr){w=`${wr[1]}–${wr[2]} W`;if(!zs.length)z=zw(+wr[2]);}
+    if(mx){w='MAX';if(!zs.length)z='S5';}
+    const n=/rozgrzew/i.test(l)?'Rozgrzewka':/rozjazd|schłodz|schlodz/i.test(l)?'Rozjazd':/akcent/i.test(l)?'Główny akcent':/wprowadz/i.test(l)?'Wprowadzenie':z==='S1'?'Odpoczynek':'Interwał';
+    const fm=l.match(/zaczynasz\s*(\d+(?:[.,]\d+)?)\s*min/i);
+    if(fm&&zs.length>=2){const f=parseFloat(fm[1].replace(',','.'));if(f>0&&f<m){st.push({z:zs[0],m:f,c:cad?cad+'+':'',w,n,h:[]});st.push({z:zs[1],m:m-f,c:cad?cad+'+':'',w,n,h:[]});return;}}
+    st.push({z,m,c:cad?cad+'+':'',w,n,h:[]});
+  });
+  st.forEach((s,i)=>{if(!s.c)s.c=(st.slice(0,i).reverse().find(x=>x.z===s.z&&x.c)||{}).c||'–';});
+  const tot=st.reduce((a,x)=>a+x.m,0);
+  return{title:'Nowy trening',sub:'',ftp:/ftp/i.test(txt),note:goal&&Math.abs(goal-tot)>.01?`Trener podał ${goal} min, wychodzi ${nf(tot,1)} min.`:'',stages:st};
+}
+document.addEventListener('visibilitychange',()=>{if(TM.running&&document.visibilityState==='visible')tmLock();});
 
 boot();
 </script></body></html>
