@@ -1058,6 +1058,7 @@ body.tmrun .tmpick{opacity:.45}
 #tmPill{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:8px;align-items:center;padding:9px 14px;border-radius:999px;border:2px solid var(--z,#888);background:var(--surface);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
 #tmPill i{font-style:normal;background:var(--z,#888);color:#16161A;border-radius:6px;padding:0 6px}
 @media (prefers-reduced-motion:reduce){.tmpanel.alert .tmwarn{animation:none;opacity:.35}}
+.cooff{display:inline-flex;gap:6px;border:1px solid #0C8599!important;color:#0B7285!important;background:#E3FAFC!important;justify-self:start}
 .avo.off{display:inline-flex;align-items:center;gap:4px;border-color:#0C8599;color:#0B7285}.avo.off.on{background:#0C8599;color:#fff}
 .disp-grid td.dd>span.av.off,.disp-grid .av.off{background:#E3FAFC!important;border-left:3px solid #0C8599!important;color:#0B7285!important;font-weight:600}
 .wfree.off{background:#E3FAFC!important;color:#0B7285!important;border-color:#99E9F2!important}.wfree.off .ic{color:#0C8599}
@@ -2482,6 +2483,7 @@ const hm2m=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+m;};
 const mfmt=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`;};
 const planOf=(kind,day)=>(S.plan||[]).filter(x=>x.kind===kind&&(!day||x.day===day));
 const NA_TAG='[BRAK DYSPOZYCJI]';const avNone=x=>!!x.none||String(x.note||'').startsWith(NA_TAG);
+const APP_VER='17.12.2026 · OFF od trenera';
 const OFF_TAG='[OFF]';const avOff=x=>!!x.off||String(x.note||'').includes(OFF_TAG); // odpoczynek / regeneracja – dzień wolny od treningu
 const avNote=x=>String(x.note||'').replace(NA_TAG,'').replace(OFF_TAG,'').trim();
 const avDur=x=>avNone(x)?0:x.dur!=null?x.dur:(x.from&&x.to?hm2m(x.to)-hm2m(x.from):0); // nowe wpisy: sam czas trwania; starsze: od–do
@@ -2610,10 +2612,16 @@ async function planDel(id){if(!S.local)await api('planDelete',{id});S.plan=S.pla
 const byAthlete=p=>p.author==='athlete';
 function approveBadge(p,small){if(p.logged)return `<span class="appr logd${small?' sm':''}">dodany ręcznie</span>`;if(!byAthlete(p))return'';return p.approve?`<span class="appr ok${small?' sm':''}" title="Zaakceptowany przez trenera">${icon('done',small?11:13)} zaakceptowany</span>`:`<span class="appr wait${small?' sm':''}" title="Czeka na akceptację trenera">czeka na akceptację</span>`;}
 function approveNote(p){return byAthlete(p)&&p.approve&&p.approve.note?`<div class="apnote"><b>Uwagi trenera:</b> ${esc(p.approve.note)}</div>`:'';}
-const canEditPlan=(x)=>x.kind==='avail'?isOwner():x.kind==='race'?true:x.author===S.me.role;
+const canEditPlan=(x)=>x.kind==='avail'?(isOwner()||x.author===S.me.role):x.kind==='race'?true:x.author===S.me.role;
 
 /* po dodaniu treningu / startu – zamknij okno i wróć do kalendarza planu */
 function closeDayAfter(){S.closeDay=true;}
+/* trener: zaplanowanie dnia odpoczynku (OFF) dla zawodnika */
+function coachOffHtml(wrap){const h=`<div class="frow"><label class="grow">Uwagi do odpoczynku (opcjonalnie)<input id="coOffNote" maxlength="200" placeholder="np. rolowanie, rozciąganie, spacer"></label></div>
+      <button type="button" class="btn cooff" id="coOff">${icon('off',15)} Zaplanuj odpoczynek · regeneracja – OFF</button>`;
+  return wrap?`    <section><h3><span style="color:#0C8599">${icon('off',18)}</span>Odpoczynek zawodnika</h3>
+      <p class="muted" style="margin:0">Zawodnik nie wpisał dyspozycji na ten dzień.</p>${h}</section>
+`:h;}
 function shiftDay(day,n){const d=new Date(day+'T12:00');d.setDate(d.getDate()+n);return ymd(d);}
 function openDay(day){
   const d=$('#setdlg');
@@ -2631,9 +2639,11 @@ function openDay(day){
       <div class="frow"><label class="grow">Notatka (opcjonalnie)<input id="avNote" maxlength="200" placeholder="np. tylko basen" value="${esc(av.length===1?avNote(av[0]):'')}"></label></div>
     </section>
 `:av.length?`    <section><h3><span style="color:${av.some(avOff)?'#0C8599':av.some(avNone)?'var(--muted)':'var(--ok)'}">${icon(av.some(avOff)?'off':av.some(avNone)?'noavail':'free',18)}</span>Dyspozycja zawodnika</h3>
-      <div class="wfree${av.some(avOff)?' off':av.some(avNone)?' none':''}">${icon(av.some(avOff)?'off':av.some(avNone)?'noavail':'free',18)}<div><b>${av.some(avOff)?'Odpoczynek / regeneracja – OFF':av.some(avNone)?'Brak dyspozycji':'Wolny czas: '+mfmt(free)}</b>${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>
+      <div class="wfree${av.some(avOff)?' off':av.some(avNone)?' none':''}">${icon(av.some(avOff)?'off':av.some(avNone)?'noavail':'free',18)}<div><b>${av.some(avOff)?'Odpoczynek / regeneracja – OFF':av.some(avNone)?'Brak dyspozycji':'Wolny czas: '+mfmt(free)}</b>${av.some(x=>avOff(x)&&x.author==='coach')?'<span>zaplanowane przez trenera</span>':''}${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>
+      ${av.filter(x=>avOff(x)&&x.author===S.me.role).map(x=>`<button class="del" data-del="${x.id}">Usuń OFF</button>`).join('')}
+      ${av.some(avOff)?'':coachOffHtml()}
     </section>
-`:''}
+`:coachOffHtml(true)}
     <section><h3><span style="color:var(--accent)">${icon('run',18)}</span>Plan treningu</h3>
       ${pl.length?`<ul class="items">${pl.map(p=>`<li class="${p.author==='coach'?'bycoach':'byath'}"><span class="pl" style="--c:${PLAN_SPORTS[p.sport][1]}">${icon(p.sport,16)} ${PLAN_SPORTS[p.sport][0]}</span> <b>${mfmt(p.dur)}</b>${p.at?` o ${p.at}`:''}${p.zones&&p.zones.length?` <span class="zchip">${zonesTxt(p.zones)}</span>`:''}<span class="muted"> – ${p.author==='coach'?esc(S.names.coach||'Trener'):'zawodnik'}</span> ${approveBadge(p)}${p.desc?`<p class="pdesc">${esc(p.desc)}</p>`:''}${planNotesHtml(p)}${approveNote(p)}${planEditHtml(p)}${S.me.role==='coach'&&byAthlete(p)?`<div class="apform">${p.approve
   ?`<div class="pact"><button class="btn ghost" data-apedit="${p.id}">Zmień uwagi</button><button class="btn ghost" data-apundo="${p.id}">Cofnij akceptację</button></div>`
@@ -2664,6 +2674,9 @@ function openDay(day){
   d.querySelectorAll('#plZones .zb2').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
   {const ps=d.querySelector('#plSport'),pz=d.querySelector('#plZones');if(ps&&pz){if(isBikePlan(ps.value))ps.dispatchEvent(new Event('change'));bindZoneSport(ps,pz,'');}}
   d.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Usunąć ten wpis?'))guard(()=>planDel(b.dataset.del),b);});
+  const coOff=d.querySelector('#coOff');
+  if(coOff)coOff.onclick=()=>guard(async()=>{const n=(d.querySelector('#coOffNote')?.value||'').trim();
+    await planSave('avail',{day,dur:0,none:true,off:true,note:(OFF_TAG+' '+n).trim()});toast('Zaplanowano odpoczynek (OFF) – zawodnik dostanie powiadomienie.',3500);},coOff);
   d.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>guard(async()=>{const id=b.dataset.approve;const note=d.querySelector('#apn-'+id).value.trim().slice(0,1000);
     if(!S.local)await api('planApprove',{id,approve:true,note});const x=S.plan.find(x=>x.id===id);if(x)x.approve={note,ts:Date.now()};toast('Trening zaakceptowany.');},b));
   d.querySelectorAll('[data-apedit]').forEach(b=>b.onclick=()=>{const id=b.dataset.apedit;d.querySelector('#ap-'+id).hidden=false;b.parentElement.hidden=true;});
@@ -3312,6 +3325,7 @@ function openSettings(){
   ${own&&S.coachLink?`<div class="help"><b>Link dla trenera.</b> Wyślij go trenerowi — po otwarciu zobaczy wszystkie treningi i będzie mógł dodawać uwagi, ale nie wgra ani nie usunie aktywności. Link zawiera kod dostępu, więc nie udostępniaj go nikomu innemu.
     <div style="display:flex;gap:8px;margin-top:8px"><input readonly id="coachLink" value="${esc(S.coachLink)}" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--surface);color:var(--ink)"><button class="btn" id="copyLink">Kopiuj</button></div></div>`:''}
   </div>
+  <p class="muted" style="font-size:12.5px;margin:0">Wersja aplikacji: <b>${APP_VER}</b></p>
   ${(()=>{const p=perfSummary();if(!p)return'';const sec=v=>(v/1000).toFixed(1).replace('.',',')+' s';
     return `<div class="perfbox"><b>Szybkość połączenia</b> <span class="muted">(ostatnie ${p.n} ${plural(p.n,'operacja','operacje','operacji')})</span>
       <div class="perfrow"><span>średnio <b>${sec(p.tot)}</b></span><span>praca serwera <b>${sec(p.srv)}</b></span><span>sieć i Google <b>${sec(p.net)}</b></span><span>najdłużej <b>${sec(p.max)}</b></span></div>
