@@ -1058,6 +1058,10 @@ body.tmrun .tmpick{opacity:.45}
 #tmPill{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:8px;align-items:center;padding:9px 14px;border-radius:999px;border:2px solid var(--z,#888);background:var(--surface);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
 #tmPill i{font-style:normal;background:var(--z,#888);color:#16161A;border-radius:6px;padding:0 6px}
 @media (prefers-reduced-motion:reduce){.tmpanel.alert .tmwarn{animation:none;opacity:.35}}
+.avo.off{display:inline-flex;align-items:center;gap:4px;border-color:#0C8599;color:#0B7285}.avo.off.on{background:#0C8599;color:#fff}
+.disp-grid td.dd>span.av.off,.disp-grid .av.off{background:#E3FAFC!important;border-left:3px solid #0C8599!important;color:#0B7285!important;font-weight:600}
+.wfree.off{background:#E3FAFC!important;color:#0B7285!important;border-color:#99E9F2!important}.wfree.off .ic{color:#0C8599}
+@media (max-width:620px){.disp-grid td.dd>span.av.off{justify-content:center}}
 </style>
 </head>
 <body>
@@ -2464,6 +2468,7 @@ const ICONS={
   test:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5l3.5-3.5M10 3h4M12 3v3"/>',
   skip:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   noavail:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  off:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   change:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>'
 };
 function icon(k,size=14){return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||ICONS.other}</svg>`;}
@@ -2477,7 +2482,8 @@ const hm2m=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+m;};
 const mfmt=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`;};
 const planOf=(kind,day)=>(S.plan||[]).filter(x=>x.kind===kind&&(!day||x.day===day));
 const NA_TAG='[BRAK DYSPOZYCJI]';const avNone=x=>!!x.none||String(x.note||'').startsWith(NA_TAG);
-const avNote=x=>String(x.note||'').replace(NA_TAG,'').trim();
+const OFF_TAG='[OFF]';const avOff=x=>!!x.off||String(x.note||'').includes(OFF_TAG); // odpoczynek / regeneracja – dzień wolny od treningu
+const avNote=x=>String(x.note||'').replace(NA_TAG,'').replace(OFF_TAG,'').trim();
 const avDur=x=>avNone(x)?0:x.dur!=null?x.dur:(x.from&&x.to?hm2m(x.to)-hm2m(x.from):0); // nowe wpisy: sam czas trwania; starsze: od–do
 const availMin=day=>planOf('avail',day).reduce((s,x)=>s+avDur(x),0);
 const shortDur=m=>m<60?m+'′':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
@@ -2491,7 +2497,7 @@ function zoneBtnsHtml(sport,sel,cls){sel=sel||[];const bike=isBikePlan(sport);co
 function bindZoneSport(sel,box,cls){sel.addEventListener('change',()=>{const on=[...box.querySelectorAll('.zb2.on')].map(b=>b.dataset.z);box.innerHTML=zoneBtnsHtml(sel.value,on,cls);box.querySelectorAll('.zb2').forEach(b=>b.onclick=()=>b.classList.toggle('on'));});}
 function zonesTxt(z){if(!z||!z.length)return'';const ix=z.map(x=>ZN7.indexOf(x)).filter(i=>i>=0).sort((a,b)=>a-b);const ZN=ZN7;
   const cons=ix.every((v,i)=>!i||v===ix[i-1]+1);return cons&&ix.length>1?`${ZN[ix[0]]}–${ZN[ix[ix.length-1]]}`:ix.map(i=>ZN[i]).join(', ');}
-const AV_OPTS=[30,60,90,120,150,180,240,300,360];
+const AV_OPTS=[60,120,240,360];
 /* odczucie zawodnika po treningu: 1 – lekki … 5 – zmęczony */
 const EFFORT=[null,['Lekki','#2F9E44'],['Umiarkowany','#74B816'],['Średni','#E8B923'],['Ciężki','#F08C00'],['Zmęczony','#E0393E']];
 function skipStats(list){const sk=list.filter(p=>p.skip);if(!sk.length)return'';const c={};sk.forEach(p=>c[p.skip.reason]=(c[p.skip.reason]||0)+1);
@@ -2561,7 +2567,7 @@ function renderDisp(ym){
       <span class="dn">${d}</span>
       ${pl.length||av.length?`<span class="dsumm">${pl.length?`${pl.length} tr., ${mfmt(pl.reduce((x,p)=>x+p.dur,0))}`:''}${pl.length&&av.length?' / ':''}${av.length?`wolne ${mfmt(availMin(k))}`:''}</span>`:''}
       ${races.map(r=>`<span class="rbadge" style="--pc:${PRIO[r.prio][2]}" title="Start ${r.prio}: ${esc(r.name)}">${icon('race',12)}<b>${r.prio}</b> <span class="nm">${esc(r.name)}</span></span>`).join('')}
-      ${isNoAvail(k)?`<span class="av none" title="Brak dyspozycji">${icon('noavail',15)}<span class="nm">brak dyspozycji</span></span>`:av.length?`<span class="av" title="Wolny czas">${icon('free',14)}<span class="nm">wolne </span>${(m=>m<60?m+'′':nf(m/60,m%60?1:0)+' h')(availMin(k))}</span>`:''}
+      ${isOffDay(k)?`<span class="av off" title="Odpoczynek / regeneracja">${icon('off',15)}<span class="nm">odpoczynek </span>OFF</span>`:isNoAvail(k)?`<span class="av none" title="Brak dyspozycji">${icon('noavail',15)}<span class="nm">brak dyspozycji</span></span>`:av.length?`<span class="av" title="Wolny czas">${icon('free',14)}<span class="nm">wolne </span>${(m=>m<60?m+'′':nf(m/60,m%60?1:0)+' h')(availMin(k))}</span>`:''}
       ${pl.map(p=>`<span class="pl ${p.author==='coach'?'bycoach':'byath'}${planDone(p)?' done':''}${p.skip?' skip':''}${p.change?' chg':''}${byAthlete(p)&&!p.approve?' pend':''}" style="--c:${PLAN_SPORTS[p.sport][1]}" title="${PLAN_SPORTS[p.sport][0]} ${p.dur} min${p.zones&&p.zones.length?' ('+zonesTxt(p.zones)+')':''}${planDone(p)?' – wykonany':''}">${icon(p.sport,15)}<span class="nm">${PLAN_SPORTS[p.sport][0]} </span>${p.dur}′${p.zones&&p.zones.length?`<span class="nm zmini"> ${zonesTxt(p.zones)}</span>`:''}${planDone(p)?`<span class="ok">${icon('done',11)}</span>`:''}</span>${p.desc?`<span class="pdx">${esc(p.desc)}</span>`:''}`).join('')}
       ${acts.filter(a=>!pl.some(p=>sameCat(p.sport,a))).map(a=>`<span class="dn-act" title="Wykonany: ${esc(a.name)}">${icon(catIcon(a),12)}${icon('done',10)}<span class="nm"> ${esc(CATS[catOf(a)][0])}</span></span>`).join('')}
     </td>`;};
@@ -2574,7 +2580,7 @@ function renderDisp(ym){
         return `<tr>${w.map(cell).join('')}<td class="wk"><span class="wf">wolne <b>${fr?mfmt(fr):'–'}</b></span><span class="wp">plan <b>${pp?mfmt(pp):'–'}</b>${ks.flatMap(k=>planReal(k)).length?` <i>(${ks.flatMap(k=>planReal(k)).length} tr.)</i>`:''}</span>
           ${isOwner()&&mon&&!fr?`<button class="btn ghost copyw" data-mon="${mon}">↻ jak poprz. tydz.</button>`:''}</td></tr>`;}).join('')}
     </tbody></table></div>
-    <div class="legend disp-leg"><span><i class="lsw coachsw"></i><em>plan trenera</em></span><span><i class="lsw athsw"></i><em>plan zawodnika</em></span><span style="color:var(--ok)">${icon('free')}<em>wolny czas</em></span>${Object.entries(PLAN_SPORTS).map(([k,[l,c]])=>`<span style="color:${c}">${icon(k)}<em>${l}</em></span>`).join('')}<span style="color:var(--ok)">${icon('done')}<em>wykonany</em></span><span style="color:var(--hr)">${icon('race')}<em>start</em> <b class="prio" style="background:var(--hr)">A</b><b class="prio" style="background:#F59F00">B</b><b class="prio" style="background:var(--spd)">C</b></span></div>
+    <div class="legend disp-leg"><span><i class="lsw coachsw"></i><em>plan trenera</em></span><span><i class="lsw athsw"></i><em>plan zawodnika</em></span><span style="color:var(--ok)">${icon('free')}<em>wolny czas</em></span><span style="color:#0C8599">${icon('off')}<em>odpoczynek OFF</em></span>${Object.entries(PLAN_SPORTS).map(([k,[l,c]])=>`<span style="color:${c}">${icon(k)}<em>${l}</em></span>`).join('')}<span style="color:var(--ok)">${icon('done')}<em>wykonany</em></span><span style="color:var(--hr)">${icon('race')}<em>start</em> <b class="prio" style="background:var(--hr)">A</b><b class="prio" style="background:#F59F00">B</b><b class="prio" style="background:var(--spd)">C</b></span></div>
     <section class="sec"><div class="sec-h"><h2>Analiza wolnego czasu i planu</h2></div>
     <section class="cal-stats">
       <div><b class="num" style="color:var(--ok)">${mfmt(freeM)}</b><span>wolnego czasu w miesiącu</span></div>
@@ -2620,8 +2626,8 @@ function openDay(day){
   d.innerHTML=`<div class="dlg-h daynav"><button class="icon-btn dnav" onclick="openDay(shiftDay('${day}',-1))" aria-label="Poprzedni dzień" title="Poprzedni dzień">‹</button><h2>${ymdLabel(day).replace(/^./,c=>c.toUpperCase())}</h2><button class="icon-btn dnav" onclick="openDay(shiftDay('${day}',1))" aria-label="Następny dzień" title="Następny dzień">›</button><button class="icon-btn" onclick="this.closest('dialog').close()" aria-label="Zamknij">✕</button></div>
   <div class="dlg-b day-dlg">
     ${own?`    <section><h3><span style="color:var(--ok)">${icon('free',18)}</span>Wolny czas${free?` <span class="muted">(${mfmt(free)})</span>`:''}</h3>
-      ${av.length?`<ul class="items">${av.map(a=>`<li><b>${avNone(a)?'Brak dyspozycji':mfmt(avDur(a))}</b>${a.from?` <span class="muted">(${a.from}–${a.to})</span>`:''}${avNote(a)?` – ${esc(avNote(a))}`:''}${own?`<button class="del" data-del="${a.id}">Usuń</button>`:''}</li>`).join('')}</ul>`:`<p class="muted">Ile masz czasu na trening tego dnia?</p>`}
-      <div class="avopts" role="group" aria-label="Wolny czas">${AV_OPTS.map(m=>`<button type="button" class="avo${free===m&&av.length===1?' on':''}" data-m="${m}">${m<60?m+' min':nf(m/60,m%60?1:0)+' h'}</button>`).join('')}<button type="button" class="avo none${av.some(avNone)?' on':''}" data-m="0">${icon('noavail',15)} Brak dyspozycji</button></div>
+      ${av.length?`<ul class="items">${av.map(a=>`<li><b>${avOff(a)?'Odpoczynek / regeneracja – OFF':avNone(a)?'Brak dyspozycji':mfmt(avDur(a))}</b>${a.from?` <span class="muted">(${a.from}–${a.to})</span>`:''}${avNote(a)?` – ${esc(avNote(a))}`:''}${own?`<button class="del" data-del="${a.id}">Usuń</button>`:''}</li>`).join('')}</ul>`:`<p class="muted">Ile masz czasu na trening tego dnia?</p>`}
+      <div class="avopts" role="group" aria-label="Wolny czas">${AV_OPTS.map(m=>`<button type="button" class="avo${free===m&&av.length===1?' on':''}" data-m="${m}">${m<60?m+' min':nf(m/60,m%60?1:0)+' h'}</button>`).join('')}<button type="button" class="avo off${av.some(avOff)?' on':''}" data-m="-1">${icon('off',15)} Odpoczynek · regeneracja – OFF</button><button type="button" class="avo none${av.some(x=>avNone(x)&&!avOff(x))?' on':''}" data-m="0">${icon('noavail',15)} Brak dyspozycji</button></div>
       <div class="frow"><label class="grow">Notatka (opcjonalnie)<input id="avNote" maxlength="200" placeholder="np. tylko basen" value="${esc(av.length===1?avNote(av[0]):'')}"></label></div>
     </section>
 `:''}
@@ -2677,12 +2683,13 @@ function openDay(day){
   d.querySelectorAll('.avo').forEach(b=>b.onclick=()=>guard(async()=>{const m=+b.dataset.m;const note=$('#avNote').value;
     const keep=av[0];for(const x of av.slice(1))await planDel(x.id);
     const base={...(keep?{id:keep.id}:{}),day};
-    if(m===0){try{await planSave('avail',{...base,dur:0,none:true,note});}
+    if(m<=0){const nt=m<0?(OFF_TAG+' '+avNote({note})).trim():avNote({note});
+      try{await planSave('avail',{...base,dur:0,none:true,...(m<0?{off:true}:{}),note:nt});}
       catch(e){if(!/15 minut/.test(e.message))throw e; // starszy serwer bez „braku dyspozycji” – zapis zgodny wstecz
-        await planSave('avail',{...base,dur:15,note:(NA_TAG+' '+note).trim()});}}
+        await planSave('avail',{...base,dur:15,note:(NA_TAG+' '+nt).trim()});}}
     else await planSave('avail',{...base,dur:m,note:avNote({note})});
-    const nx=shiftDay(day,1);toast(`${m?`Wolny czas ${mfmt(m)}`:'Brak dyspozycji'} zapisany. Teraz: ${ymdLabel(nx)}.`,2500);S.gotoDay=nx;},b));
-  const avN=$('#avNote');if(avN&&av.length===1&&av[0].dur!=null)avN.onchange=()=>guard(async()=>{const x=av[0];const it=x.none?{id:x.id,day,dur:0,none:true,note:avN.value}:avNone(x)?{id:x.id,day,dur:15,note:(NA_TAG+' '+avN.value).trim()}:{id:x.id,day,dur:x.dur,note:avN.value};await planSave('avail',it);toast('Zapisano notatkę.');});
+    const nx=shiftDay(day,1);toast(`${m>0?`Wolny czas ${mfmt(m)} zapisany`:m<0?'Odpoczynek (OFF) zapisany':'Brak dyspozycji zapisany'}. Teraz: ${ymdLabel(nx)}.`,2500);S.gotoDay=nx;},b));
+  const avN=$('#avNote');if(avN&&av.length===1&&av[0].dur!=null)avN.onchange=()=>guard(async()=>{const x=av[0];const nv=avOff(x)?(OFF_TAG+' '+avN.value).trim():avN.value;const it=x.none?{id:x.id,day,dur:0,none:true,...(avOff(x)?{off:true}:{}),note:nv}:avNone(x)?{id:x.id,day,dur:15,note:(NA_TAG+' '+nv).trim()}:{id:x.id,day,dur:x.dur,note:avN.value};await planSave('avail',it);toast('Zapisano notatkę.');});
   $('#plAdd').onclick=()=>guard(async()=>{const dur=Math.round(parseFloat($('#plDur').value));if(!isFinite(dur)||dur<5||dur>720)throw new Error('Czas treningu: od 5 do 720 minut.');
     const zones=[...d.querySelectorAll('#plZones .zb2.on')].map(b=>b.dataset.z);
     await planSave('plan',{day,sport:$('#plSport').value,dur,desc:$('#plDesc').value,zones});toast('Dodano trening do planu.');closeDayAfter();},$('#plAdd'));
@@ -2716,7 +2723,7 @@ function renderDispWeek(monKey){
       <header><b>${d.toLocaleDateString('pl-PL',{weekday:'long'})}</b><span>${d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})}</span>
         ${pl.length||free?`<span class="dsum"><b>${pl.length}</b> ${plural(pl.length,'trening','treningi','treningów')}${pl.length?` (${mfmt(pl.reduce((x,p)=>x+p.dur,0))})`:''}, wolne <b>${free?mfmt(free):'–'}</b></span>`:''}</header>
       ${races.map(r=>`<div class="wrace" style="--pc:${PRIO[r.prio][2]}">${icon('race',16)}<div><b><span class="prio" style="background:${PRIO[r.prio][2]}">${r.prio}</span> ${esc(r.name)}</b><span>${RACE_DISC[r.disc]}${r.dist?', '+esc(r.dist):''}${r.goal?`, cel ${esc(r.goal)}`:''}</span></div></div>`).join('')}
-      ${isNoAvail(k)?`<div class="wfree none">${icon('noavail',18)}<div><b>Brak dyspozycji</b>${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>`:''}
+      ${isOffDay(k)?`<div class="wfree off">${icon('off',18)}<div><b>Odpoczynek / regeneracja – OFF</b>${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>`:isNoAvail(k)?`<div class="wfree none">${icon('noavail',18)}<div><b>Brak dyspozycji</b>${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>`:''}
       ${free?`<div class="wfree">${icon('free',16)}<div><b>Wolny czas: ${(m=>m<60?m+' min':nf(m/60,m%60?1:0)+' h')(free)}</b>${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>`:''}
       ${pl.map(p=>`<div class="wplan ${p.author==='coach'?'bycoach':'byath'}${planDone(p)?' done':''}${p.skip?' skip':''}${p.change?' chg':''}" style="--c:${PLAN_SPORTS[p.sport][1]}">
         <div class="wph">${icon(p.sport,18)}<b>${PLAN_SPORTS[p.sport][0]}</b><span class="wdur">${mfmt(p.dur)}</span>${p.zones&&p.zones.length?`<span class="zchip">${zonesTxt(p.zones)}</span>`:''}${p.ai?'<span class="aitag">Claude</span>':''}</div>
@@ -2991,7 +2998,7 @@ function openImport(){
 
 /* ===== Ręczne dodanie wykonanego treningu (bez zegarka) ===== */
 const planReal=k=>planOf('plan',k).filter(p=>!p.logged); // plan bez treningów dopisanych ręcznie
-const isNoAvail=k=>planOf('avail',k).some(avNone);
+const isNoAvail=k=>planOf('avail',k).some(avNone);const isOffDay=k=>planOf('avail',k).some(avOff);
 function logFormHtml(day){
   return `<section class="logsec">
     <button type="button" class="bigtoggle log-t" data-tog="logBox" aria-expanded="false">${icon('done',20)}<span>Dodaj wykonany trening<small>np. spacer, sauna, siłownia bez zegarka</small></span><i class="chev">▾</i></button>
