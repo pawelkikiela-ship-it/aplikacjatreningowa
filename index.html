@@ -3346,6 +3346,7 @@ const TM={sel:null,P:[],start:[],TOTAL:1,el:0,running:false,t0:0,base:0,raf:0,la
   add:false,mode:'paste',draft:null,pst:[],pz:'S1',snd:true,vib:true,delArm:false,busy:false,avg:''};
 try{const o=JSON.parse(localStorage.getItem('dt_tmopt')||'{}');if(o.snd===false)TM.snd=false;if(o.vib===false)TM.vib=false;}catch(e){}
 const TM_WARN=5;
+const TM_KEEP='tmxnxq800',TM_MAX=3; // test FTP na stałe + 3 najnowsze inne treningi (tak samo w Kod.gs)
 const TM_ZNAME={S1:'Regeneracja',S2:'Wytrzymałość',S3:'Tempo',S4:'Próg',S5:'VO2max',S6:'Beztlenowa',S7:'Sprint'};
 const TM_CAD={S1:'90+',S2:'85+',S3:'80+',S4:'85–95',S5:'90–100',S6:'95+',S7:'100+'};
 const tmCol=z=>ZCOL[Math.max(0,ZN7.indexOf(z))];
@@ -3464,7 +3465,7 @@ function renderTimer(id){
     if(w&&(!TM.sel||TM.sel.id!==w.id||(TM.el===0&&JSON.stringify(TM.sel.p)!==JSON.stringify(w.p))))tmSet(w);
     else if(w)TM.sel=w;
     if(!w)TM.sel=null;}
-  const canDel=w&&(isOwner()||w.author==='coach');
+  const canDel=w&&w.id!==TM_KEEP&&(isOwner()||w.author==='coach');
   const chips=`<nav class="tmpick" aria-label="Wybierz trening"><button type="button" class="addc" data-tmadd="1">+ Dodaj trening</button>${L.map(x=>`<button type="button" data-tm="${esc(x.id)}" class="${w&&x.id===w.id?'on':''}">${esc(x.t)}${x.author==='coach'&&isOwner()?'<span class="tmwho">trener</span>':''}</button>`).join('')}</nav>`;
   const body=!w?`<div class="empty"><h2>Nie masz jeszcze treningów do timera</h2><p>Wklej rozpiskę od trenera albo ułóż trening sam – przycisk „+ Dodaj trening”.</p></div>`:`
     <div class="tmh"><h2>${esc(w.t)} · ${nf(tmTotal(w),tmTotal(w)%1?1:0)} min</h2>${w.author&&w.author!==S.me.role?`<span class="muted">dodał(a): ${esc(S.names[w.author]||'')}</span>`:''}</div>
@@ -3489,7 +3490,7 @@ function renderTimer(id){
       <div class="ftp">FTP = <b id="tmFtp">–</b> W <span class="muted" id="tmDiff"></span></div><table id="tmZt"></table>
       ${isOwner()&&!S.local?`<button class="btn primary" id="tmFtpSave" hidden style="margin-top:12px"></button>`:''}</div>
       <p class="tmnote">FTP = 95% średniej mocy z 20 minut. Watty w planie liczone są od obecnego FTP ${nf(S.settings.ftp)} W z ustawień.</p>`:''}
-    ${canDel?`<button class="btn tmdel" id="tmDel">Usuń ten trening</button>`:''}
+    ${canDel?`<button class="btn tmdel" id="tmDel">Usuń ten trening</button>`:''}${w.id===TM_KEEP?`<p class="tmnote">Ten test jest zapisany na stałe. Z pozostałych treningów w timerze zostają ${TM_MAX} najnowsze.</p>`:''}
     <p class="tmnote">Ekran nie gaśnie w trakcie treningu (jeśli przeglądarka na to pozwala). Stuknij etap na liście, żeby od niego zacząć. Timer liczy dalej, gdy przejdziesz do innej zakładki.</p>`;
   main.innerHTML=`<div class="wrap tmw">${chips}${TM.add?tmAddHtml():''}${body}</div>`;
   bindTimer(w);
@@ -3589,6 +3590,7 @@ async function tmSaveNew(w,btn,after){
   try{
     const saved=S.local?{...item,id:'t'+Date.now().toString(36),created:Date.now(),author:S.me.role}:await api('timerSave',{item});
     S.timers=(S.timers||[]).filter(x=>x.id!==saved.id).concat([saved]);
+    {const keep=new Set(S.timers.filter(x=>x.id!==TM_KEEP).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,TM_MAX).map(x=>x.id));S.timers=S.timers.filter(x=>x.id===TM_KEEP||keep.has(x.id));}
     after&&after();TM.add=false;tmSet(tmNorm(saved));toast('Zapisano: '+saved.t+(isOwner()?'':' – zawodnik zobaczy go w zakładce Timer.'),5000);go('#/timer/'+encodeURIComponent(saved.id));
   }catch(e){toast('Nie zapisano: '+e.message,6000);btn.disabled=false;}
 }
