@@ -3368,7 +3368,17 @@ function tmNorm(x){
   if(!p.length)return null;
   return{id:String(x.id||''),t:s(x.t,40)||'Trening',sub:s(x.sub,200),ftp:!!x.ftp,p,created:Number(x.created)||0,author:x.author||'',note:s(x.note,240)};
 }
-const tmList=()=>(S.timers||[]).map(tmNorm).filter(Boolean).sort((a,b)=>(b.created||0)-(a.created||0));
+/* Stały test FTP: waty wszystkich etapów i podpowiedzi liczone od aktualnego FTP z ustawień.
+   Rozgrzewka i rozjazd = strefy mocy (% FTP). Bloki testu były ułożone przez trenera pod test, który dał FTP 203 W, i rosną/maleją razem z FTP. */
+const TM_REF_FTP=203;
+function tmFtpScale(w){
+  if(!w||w.id!==TM_KEEP)return w;
+  const f=S.settings.ftp||TM_REF_FTP,r5=x=>Math.round(x*f/TM_REF_FTP/5)*5;
+  const sc=t=>String(t||'').replace(/(\d{2,3})–(\d{2,3}) W/g,(_,a,b)=>`${r5(+a)}–${r5(+b)} W`);
+  const zw=z=>{const q=PWZ[ZN7.indexOf(z)];return q[2]===0?`do ${Math.round(q[3]*f)} W`:`${Math.round(q[2]*f)}–${Math.round(q[3]*f)} W`;};
+  return{...w,p:w.p.map(s=>({...s,w:/^TEST/i.test(s.n)?sc(s.w):zw(s.z),h:s.h.map(q=>[q[0],sc(q[1])])}))};
+}
+const tmList=()=>(S.timers||[]).map(tmNorm).filter(Boolean).map(tmFtpScale).sort((a,b)=>(b.created||0)-(a.created||0));
 const tmTotal=w=>w.p.reduce((a,x)=>a+x.m,0);
 /** Podpowiedzi etapu: od trenera albo domyślne (co robić teraz i zapowiedź następnego minutę przed końcem). */
 function tmHints(i){const p=TM.P[i],nx=TM.P[i+1];if(p.h.length)return p.h;
@@ -3462,7 +3472,7 @@ function renderTimer(id){
   let w=TM.running&&TM.sel?TM.sel:null;
   if(!w){let pick='';try{pick=localStorage.getItem('dt_tmsel')||'';}catch(e){}
     w=(id&&L.find(x=>x.id===id))||(TM.sel&&L.find(x=>x.id===TM.sel.id))||L.find(x=>x.id===pick)||L[0]||null;
-    if(w&&(!TM.sel||TM.sel.id!==w.id||(TM.el===0&&JSON.stringify(TM.sel.p)!==JSON.stringify(w.p))))tmSet(w);
+    if(w&&(!TM.sel||TM.sel.id!==w.id||((TM.el===0||TM.el>=TM.TOTAL)&&JSON.stringify(TM.sel.p)!==JSON.stringify(w.p))))tmSet(w);
     else if(w)TM.sel=w;
     if(!w)TM.sel=null;}
   const canDel=w&&w.id!==TM_KEEP&&(isOwner()||w.author==='coach');
@@ -3490,7 +3500,7 @@ function renderTimer(id){
       <div class="ftp">FTP = <b id="tmFtp">–</b> W <span class="muted" id="tmDiff"></span></div><table id="tmZt"></table>
       ${isOwner()&&!S.local?`<button class="btn primary" id="tmFtpSave" hidden style="margin-top:12px"></button>`:''}</div>
       <p class="tmnote">FTP = 95% średniej mocy z 20 minut. Watty w planie liczone są od obecnego FTP ${nf(S.settings.ftp)} W z ustawień.</p>`:''}
-    ${canDel?`<button class="btn tmdel" id="tmDel">Usuń ten trening</button>`:''}${w.id===TM_KEEP?`<p class="tmnote">Ten test jest zapisany na stałe. Z pozostałych treningów w timerze zostają ${TM_MAX} najnowsze.</p>`:''}
+    ${canDel?`<button class="btn tmdel" id="tmDel">Usuń ten trening</button>`:''}${w.id===TM_KEEP?`<p class="tmnote">Ten test jest zapisany na stałe, a waty etapów przeliczają się same po każdej zmianie FTP. Z pozostałych treningów w timerze zostają ${TM_MAX} najnowsze.</p>`:''}
     <p class="tmnote">Ekran nie gaśnie w trakcie treningu (jeśli przeglądarka na to pozwala). Stuknij etap na liście, żeby od niego zacząć. Timer liczy dalej, gdy przejdziesz do innej zakładki.</p>`;
   main.innerHTML=`<div class="wrap tmw">${chips}${TM.add?tmAddHtml():''}${body}</div>`;
   bindTimer(w);
@@ -3521,7 +3531,7 @@ function bindTimer(w){
       const sv=$('#tmFtpSave');if(sv){sv.hidden=!ok||f===f0;sv.textContent=`Zapisz FTP ${f} W w ustawieniach`;sv.dataset.f=f;}};
     avg.oninput=upd;upd();
     const sv=$('#tmFtpSave');if(sv)sv.onclick=async()=>{const f=+sv.dataset.f;const next={...S.settings,ftp:f};sv.disabled=true;
-      try{await api('saveSettings',{settings:next});S.settings=next;toast(`Zapisano FTP ${f} W. Strefy mocy przeliczone.`);renderTimer();}catch(e){toast('Nie zapisano: '+e.message,6000);sv.disabled=false;}};}
+      try{await api('saveSettings',{settings:next});S.settings=next;toast(`Zapisano FTP ${f} W. Waty w teście przeliczone.`);if(!TM.running)TM.el=0;renderTimer();}catch(e){toast('Nie zapisano: '+e.message,6000);sv.disabled=false;}};}
   const del=$('#tmDel');
   if(del)del.onclick=async()=>{
     if(TM.running){toast('Najpierw wciśnij Pauzę.');return;}
