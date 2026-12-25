@@ -1577,10 +1577,13 @@ function initTabs(){
   const nav=document.querySelector('nav.tabs');if(!nav)return;
   const list=()=>[...nav.querySelectorAll('a')];
   try{const o=JSON.parse(localStorage.getItem('dt_tabs')||'[]');if(Array.isArray(o)&&o.length)list().map((a,i)=>[a,o.includes(a.dataset.v)?o.indexOf(a.dataset.v):100+i]).sort((a,b)=>a[1]-b[1]).forEach(x=>nav.appendChild(x[0]));}catch(e){}
+  // aplikacja otwiera się zawsze na pierwszej zakładce; logo też do niej prowadzi
+  const home=()=>{const h=list()[0].getAttribute('href');const b=document.querySelector('.brand');if(b)b.setAttribute('href',h);return h;};
+  S.route=home();
   let el=null,on=false,tm=0,x0=0,y0=0,grab=0,skip=false;
   const place=x=>{el.style.transform='';el.style.transform=`translateX(${x-grab-el.getBoundingClientRect().left}px)`;};
   const end=()=>{clearTimeout(tm);if(on){el.style.transform='';el.classList.remove('drag');nav.classList.remove('sorting');skip=true;setTimeout(()=>{skip=false;},350);
-    try{localStorage.setItem('dt_tabs',JSON.stringify(list().map(a=>a.dataset.v)));}catch(e){}}el=null;on=false;};
+    try{localStorage.setItem('dt_tabs',JSON.stringify(list().map(a=>a.dataset.v)));}catch(e){}home();}el=null;on=false;};
   list().forEach(a=>{a.draggable=false;});
   nav.addEventListener('pointerdown',e=>{const a=e.target.closest('a');if(!a||e.button>0||e.isPrimary===false)return;end();el=a;x0=e.clientX;y0=e.clientY;grab=e.clientX-a.getBoundingClientRect().left;
     tm=setTimeout(()=>{on=true;el.classList.add('drag');nav.classList.add('sorting');if(navigator.vibrate)try{navigator.vibrate(30);}catch(_){}},450);});
