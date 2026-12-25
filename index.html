@@ -1063,12 +1063,32 @@ body.tmrun .tmpick{opacity:.45}
 .disp-grid td.dd>span.av.off,.disp-grid .av.off{background:#E3FAFC!important;border-left:3px solid #0C8599!important;color:#0B7285!important;font-weight:600}
 .wfree.off{background:#E3FAFC!important;color:#0B7285!important;border-color:#99E9F2!important}.wfree.off .ic{color:#0C8599}
 @media (max-width:620px){.disp-grid td.dd>span.av.off{justify-content:center}}
+/* zakładka „Treningi” */
+.nxwrap{max-width:760px}
+.nx{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;margin:0 0 12px}
+.nx>summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none;min-height:60px}
+.nx>summary::-webkit-details-marker{display:none}
+.nx>summary>.ic{color:var(--c);flex:none}
+.nxh{flex:1;min-width:0;display:flex;flex-direction:column}.nxh b{font-size:17px}.nxh span{color:var(--muted);font-size:14px}.nxh em{font-style:normal;font-weight:700;color:var(--accent)}
+.nxd{text-align:right;font-weight:700;white-space:nowrap}.nxd small{display:block;font-weight:500;color:var(--muted)}
+.nxb{padding:0 14px 14px}
+.nxr{display:grid;grid-template-columns:96px 1fr auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.nxp{font-size:14px;color:var(--muted);font-weight:600}.nxw{min-width:0;overflow-wrap:anywhere}.nxw small{display:block;color:var(--muted);font-size:13.5px}.nxw.full{grid-column:1/-1}
+.nxm{text-align:right;white-space:nowrap;font-size:14px}.nxm span{display:block}
+.nxr.main .nxw{font-weight:700;font-size:17px}.nxr.main .nxw small{font-weight:500}.nxr.main .nxp{color:var(--ink)}
+.nxr.tot{font-weight:700}.nxr.tot .nxp{color:var(--ink)}
+.nxtxt{border-top:1px solid var(--line);padding-top:8px}.nxtxt p{margin:6px 0;overflow-wrap:anywhere}
+.nxe{margin-top:10px}
+/* pięć zakładek na telefonie: osobny wiersz pod przyciskami */
+.brand b{display:none}.brand,.tabs{flex:none} /* samo logo – nazwa nie mieści się obok pięciu zakładek i przycisków */
+@media (max-width:1230px){.top{height:auto!important}.top .wrap{flex-wrap:wrap;height:auto!important;padding-top:6px;row-gap:0}.brand{display:flex!important;margin-right:auto}.tabs{order:9;flex:1 0 100%;margin:0;justify-content:space-between;gap:0}.tabs a{padding:9px 6px!important;font-size:14.5px!important}}
+@media (max-width:430px){.nxr{grid-template-columns:82px 1fr auto;gap:8px}.nxp{font-size:13px}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 20 L8 12 L12 16 L18 6 L26 18" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2.6" fill="var(--hr)"/></svg><b>Dziennik treningowy</b></a>
-  <nav class="tabs" aria-label="Widoki"><a href="#/" data-v="list">Treningi</a><a href="#/kalendarz" data-v="cal">Kalendarz</a><a href="#/dyspozycja" data-v="disp">Plan</a><a href="#/timer" data-v="timer">Timer</a></nav>
+  <a class="brand" href="#/dyspozycja"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 20 L8 12 L12 16 L18 6 L26 18" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2.6" fill="var(--hr)"/></svg><b>Dziennik treningowy</b></a>
+  <nav class="tabs" aria-label="Widoki"><a href="#/dyspozycja" data-v="disp">Plan</a><a href="#/" data-v="list">Dziennik</a><a href="#/kalendarz" data-v="cal">Kalendarz</a><a href="#/treningi" data-v="next">Treningi</a><a href="#/timer" data-v="timer">Timer</a></nav>
   <div class="who" id="who"></div>
   <button class="btn ghost impbtn" id="impBtn" hidden onclick="openImport()" aria-label="Import treningów" title="Import treningów (automatyczny z Dysku)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13l2.5 2.5 2.5-2.5"/></svg><span class="lbl">Import</span></button>
   <button class="btn ghost chatbtn" id="chatBtn" hidden onclick="openChat()" aria-label="Wiadomości i zmiany w planie"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg><span class="lbl">Wiadomości</span><b class="cbadge" id="chatBadge" hidden>0</b></button>
@@ -1386,7 +1406,7 @@ if(typeof module!=='undefined') module.exports={parseFit,analyze,downsample};
 
 /* ===== Stan ===== */
 const DEFAULTS={ftp:250,maxHr:190,restHr:55,lthr:171,weight:75,thrPace:285};
-const S={key:'',local:false,ready:false,route:'#/',names:{athlete:'Zawodnik',coach:'Trener'},coachLink:null,stamp:null,
+const S={key:'',local:false,ready:false,route:'#/dyspozycja',names:{athlete:'Zawodnik',coach:'Trener'},coachLink:null,stamp:null,
   me:{role:null,isOwner:false,name:''},
   acts:new Map(),comments:[],settings:{...DEFAULTS},state:null,streams:new Map(),
   filter:'all',redraw:null,readonly:false};
@@ -1708,7 +1728,7 @@ async function downloadFit(a){
 
 /* ===== Nawigacja ===== */
 function go(h){if(V&&V.fs){V.fs=false;document.body.classList.remove('noscroll');try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}S.route=h;scrollTo(0,0);render();}
-function route(){const h=(S.route||'#/').replace(/^#\/?/,'');const m=h.match(/^a\/(.+)$/);if(m)return{view:'act',id:decodeURIComponent(m[1])};const tmr=h.match(/^timer(?:\/(.+))?$/);if(tmr)return{view:'timer',id:tmr[1]?decodeURIComponent(tmr[1]):null};const c=h.match(/^kalendarz(?:\/(\d{4}-\d{1,2}))?$/);if(c)return{view:'cal',ym:c[1]};if(h==='claude')return{view:'list'};const dw=h.match(/^dyspozycja\/t\/(\d{4}-\d{2}-\d{2})$/);if(dw)return{view:'disp',week:dw[1]};const dp=h.match(/^dyspozycja(?:\/(\d{4}-\d{1,2}))?$/);if(dp)return{view:'disp',ym:dp[1]};return{view:'list'};}
+function route(){const h=(S.route||'#/').replace(/^#\/?/,'');const m=h.match(/^a\/(.+)$/);if(m)return{view:'act',id:decodeURIComponent(m[1])};const tmr=h.match(/^timer(?:\/(.+))?$/);if(tmr)return{view:'timer',id:tmr[1]?decodeURIComponent(tmr[1]):null};const c=h.match(/^kalendarz(?:\/(\d{4}-\d{1,2}))?$/);if(c)return{view:'cal',ym:c[1]};if(h==='claude')return{view:'list'};if(h==='treningi')return{view:'next'};const dw=h.match(/^dyspozycja\/t\/(\d{4}-\d{2}-\d{2})$/);if(dw)return{view:'disp',ym:dw[1].slice(0,7)};const dp=h.match(/^dyspozycja(?:\/(\d{4}-\d{1,2}))?$/);if(dp)return{view:'disp',ym:dp[1]};return{view:'list'};}
 
 function render(){
   // ten sam widok przerysowany po zapisie/synchronizacji – zostań w tym samym miejscu strony
@@ -1729,7 +1749,8 @@ function renderInner(){
   else if(r.view==='cal')renderCalendar(r.ym);
   else if(r.view==='timer')renderTimer(r.id);
   else if(r.view==='claude')renderClaudeTab();
-  else if(r.view==='disp'){if(r.week)renderDispWeek(r.week);else if(!r.ym&&getDispView()==='week')renderDispWeek(null);else renderDisp(r.ym);}
+  else if(r.view==='next')renderNext();
+  else if(r.view==='disp')renderDisp(r.ym);
   else renderList();
   document.querySelectorAll('.tabs a').forEach(t=>t.setAttribute('aria-current',(t.dataset.v===r.view||(t.dataset.v==='list'&&r.view==='act'))?'page':'false'));
 }
@@ -1800,7 +1821,7 @@ function renderList(){
   main.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;S.listItems=LIST_ITEMS;render();});bindRestPanel();
   const mw=$('#moreWeeks');if(mw)mw.onclick=()=>{const n=S.listItems||LIST_ITEMS;const top=mw.getBoundingClientRect().top;S.listItems=n+10;render();const li=document.querySelectorAll('#main .acts>li')[n];if(li)window.scrollBy(0,li.getBoundingClientRect().top-top);};
   const wm=$('#wkMore');if(wm)wm.onclick=()=>{S.wkMore=!S.wkMore;const det=$('#wkDet');det.hidden=!S.wkMore;wm.setAttribute('aria-expanded',S.wkMore);wm.textContent=S.wkMore?'Pokaż mniej ▴':'Pokaż więcej ▾';if(S.wkMore)drawWeeks(all);};bindAiPanel();bindActEffort(main);
-  main.querySelectorAll('[data-manday]').forEach(el=>el.onclick=e=>{e.preventDefault();const d=el.dataset.manday;DISP_MEM.v='week';go('#/dyspozycja/t/'+ymd(mondayOf(new Date(d+'T12:00'))));openDay(d);});
+  main.querySelectorAll('[data-manday]').forEach(el=>el.onclick=e=>{e.preventDefault();const d=el.dataset.manday;go('#/dyspozycja/'+d.slice(0,7));openDay(d);});
   bindRestChart(main,new Date().getFullYear(),new Date().getMonth()+1);
   S.redraw=()=>{drawWeekDays(all);if(S.wkMore)drawWeeks(all);drawRestChart(new Date().getFullYear(),new Date().getMonth()+1);};S.redraw();
 }
@@ -2483,7 +2504,7 @@ const hm2m=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+m;};
 const mfmt=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`;};
 const planOf=(kind,day)=>(S.plan||[]).filter(x=>x.kind===kind&&(!day||x.day===day));
 const NA_TAG='[BRAK DYSPOZYCJI]';const avNone=x=>!!x.none||String(x.note||'').startsWith(NA_TAG);
-const APP_VER='17.12.2026 · OFF od trenera';
+const APP_VER='25.12.2026 · zakładka Treningi';
 const OFF_TAG='[OFF]';const avOff=x=>!!x.off||String(x.note||'').includes(OFF_TAG); // odpoczynek / regeneracja – dzień wolny od treningu
 const avNote=x=>String(x.note||'').replace(NA_TAG,'').replace(OFF_TAG,'').trim();
 const avDur=x=>avNone(x)?0:x.dur!=null?x.dur:(x.from&&x.to?hm2m(x.to)-hm2m(x.from):0); // nowe wpisy: sam czas trwania; starsze: od–do
@@ -2575,7 +2596,7 @@ function renderDisp(ym){
     </td>`;};
   main.innerHTML=`<div class="wrap home disp">
     <div class="cal-h"><h1>Plan <span class="muted wrange">${MONTHS[m-1]} ${y}</span></h1>
-      <div class="cal-nav">${viewToggle('month',`${y}-${m}`,ymd(mondayOf(new Date(y,m-1,y===now.getFullYear()&&m===now.getMonth()+1?now.getDate():1))))}<a class="btn" href="#/dyspozycja/${prev}" aria-label="Poprzedni miesiąc">‹</a><a class="btn" href="#/dyspozycja/${now.getFullYear()}-${now.getMonth()+1}">Bieżący</a><a class="btn" href="#/dyspozycja/${next}" aria-label="Następny miesiąc">›</a></div></div>
+      <div class="cal-nav"><a class="btn" href="#/dyspozycja/${prev}" aria-label="Poprzedni miesiąc">‹</a><a class="btn" href="#/dyspozycja/${now.getFullYear()}-${now.getMonth()+1}">Bieżący</a><a class="btn" href="#/dyspozycja/${next}" aria-label="Następny miesiąc">›</a></div></div>
     <div class="tbl-wrap"><table class="cal-grid disp-grid"><thead><tr>${['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(d=>`<th>${d}</th>`).join('')}<th>Suma</th></tr></thead><tbody>
       ${weeks.map((w,wi)=>{const ks=w.filter(Boolean).map(dk);const fr=ks.reduce((s,k)=>s+availMin(k),0),pp=ks.reduce((s,k)=>s+planReal(k).reduce((x,p)=>x+p.dur,0),0);
         const mon=w[0]?dk(w[0]):null;
@@ -2595,7 +2616,6 @@ function renderDisp(ym){
     </section>
     <div class="sec">${raceCards()}</div>
   </div>`;
-  bindViewToggle();
   main.querySelectorAll('td.dd').forEach(td=>{td.onclick=()=>openDay(td.dataset.day);td.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDay(td.dataset.day);}};});
   main.querySelectorAll('.race').forEach(b=>b.onclick=()=>openDay(b.dataset.day));
   main.querySelectorAll('.copyw').forEach(b=>b.onclick=async e=>{e.stopPropagation();const mon=b.dataset.mon;const [yy,mm,dd]=mon.split('-').map(Number);const pm=ymd(new Date(yy,mm-1,dd-7));
@@ -2714,60 +2734,34 @@ function openDay(day){
     await planSave('race',{day,name,prio:$('#raPrio').value,disc:$('#raDisc').value,dist:$('#raDist').value,goal});toast('Dodano start.');closeDayAfter();},$('#raAdd'));
 }
 
-/* --- widok tygodnia: pełne opisy planu, notatki i starty --- */
-const DISP_MEM={};
-function getDispView(){if(DISP_MEM.v)return DISP_MEM.v;try{return localStorage.getItem('dt_dispview')||'week';}catch(e){return 'week';}}
-function setDispView(v){DISP_MEM.v=v;try{localStorage.setItem('dt_dispview',v);}catch(e){}}
 function mondayOf(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
-function viewToggle(cur,ymKey,monKey){
-  return `<div class="seg vtog" role="tablist" aria-label="Widok"><a class="vt" href="#/dyspozycja/t/${monKey}" aria-pressed="${cur==='week'}" data-v="week">Tydzień</a><a class="vt" href="#/dyspozycja/${ymKey}" aria-pressed="${cur==='month'}" data-v="month">Miesiąc</a></div>`;
+
+/* ===== Zakładka „Treningi”: rozpiski najbliższych treningów z planu ===== */
+const NEXT_DAYS=14; // ile dni do przodu pokazywać
+function nextPlans(){const from=ymd(Date.now()),to=shiftDay(from,NEXT_DAYS);
+  return planOf('plan').filter(p=>p.day>=from&&p.day<=to&&!p.logged&&!p.skip&&!planDone(p)).sort((a,b)=>a.day===b.day?((a.at||'99')<(b.at||'99')?-1:1):a.day<b.day?-1:1);}
+/** Opis z tabulatorami (część / co robisz / ile) → tabela; zwykły opis → tekst z zachowanymi wierszami. */
+function descHtml(t){
+  const L=String(t||'').split('\n').map(x=>x.replace(/\s+$/,'')).filter(x=>x.trim());
+  if(!L.length)return'<p class="muted">Bez rozpiski – dodaj opis w planie.</p>';
+  if(L.filter(l=>l.includes('\t')).length<2)return`<div class="nxtxt">${L.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`;
+  return`<div class="nxt">${L.map(l=>{const c=l.split('\t').map(x=>x.trim());const tot=/^razem/i.test(c[0]);
+    if(c.length<2)return`<div class="nxr"><span class="nxw full">${esc(c[0])}</span></div>`;
+    const [part,what,...rest]=c;
+    return`<div class="nxr${tot?' tot':''}${/^główna/i.test(part)?' main':''}"><b class="nxp">${esc(part)}</b><span class="nxw">${what.split(' · ').map((x,i)=>i?`<small>${esc(x)}</small>`:esc(x)).join('')}</span><span class="nxm">${rest.join(' · ').split(' · ').filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</span></div>`;}).join('')}</div>`;
 }
-function bindViewToggle(){document.querySelectorAll('.vtog .vt').forEach(a=>a.addEventListener('click',()=>setDispView(a.dataset.v)));}
-function renderDispWeek(monKey){
-  const main=$('#main');const mon=monKey?new Date(monKey+'T12:00'):mondayOf(Date.now());
-  const days=Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});
-  const keys=days.map(ymd);const todayK=ymd(Date.now());
-  const prevK=ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7)),nextK=ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+7));
-  const curK=ymd(mondayOf(Date.now()));
-  const fr=keys.reduce((s,k)=>s+availMin(k),0),pp=keys.flatMap(k=>planReal(k));const ppMin=pp.reduce((s,p)=>s+p.dur,0);const dn=pp.filter(planDone).length;
-  const range=`${days[0].toLocaleDateString('pl-PL',{day:'numeric',month:'short'})} – ${days[6].toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'numeric'})}`;
-  const card=(d,k)=>{
-    const av=planOf('avail',k),pl=planOf('plan',k),races=planOf('race',k),acts=actsOn(k),free=availMin(k);
-    const extra=acts.filter(a=>!pl.some(p=>sameCat(p.sport,a)));
-    const empty=!av.length&&!pl.length&&!races.length&&!acts.length;
-    return `<article class="wday${k===todayK?' today':''}${k<todayK?' past':''}" data-day="${k}">
-      <header><b>${d.toLocaleDateString('pl-PL',{weekday:'long'})}</b><span>${d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})}</span>
-        ${pl.length||free?`<span class="dsum"><b>${pl.length}</b> ${plural(pl.length,'trening','treningi','treningów')}${pl.length?` (${mfmt(pl.reduce((x,p)=>x+p.dur,0))})`:''}, wolne <b>${free?mfmt(free):'–'}</b></span>`:''}</header>
-      ${races.map(r=>`<div class="wrace" style="--pc:${PRIO[r.prio][2]}">${icon('race',16)}<div><b><span class="prio" style="background:${PRIO[r.prio][2]}">${r.prio}</span> ${esc(r.name)}</b><span>${RACE_DISC[r.disc]}${r.dist?', '+esc(r.dist):''}${r.goal?`, cel ${esc(r.goal)}`:''}</span></div></div>`).join('')}
-      ${isOffDay(k)?`<div class="wfree off">${icon('off',18)}<div><b>Odpoczynek / regeneracja – OFF</b>${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>`:isNoAvail(k)?`<div class="wfree none">${icon('noavail',18)}<div><b>Brak dyspozycji</b>${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>`:''}
-      ${free?`<div class="wfree">${icon('free',16)}<div><b>Wolny czas: ${(m=>m<60?m+' min':nf(m/60,m%60?1:0)+' h')(free)}</b>${av.filter(a=>avNote(a)).map(a=>`<span>${esc(avNote(a))}</span>`).join('')}</div></div>`:''}
-      ${pl.map(p=>`<div class="wplan ${p.author==='coach'?'bycoach':'byath'}${planDone(p)?' done':''}${p.skip?' skip':''}${p.change?' chg':''}" style="--c:${PLAN_SPORTS[p.sport][1]}">
-        <div class="wph">${icon(p.sport,18)}<b>${PLAN_SPORTS[p.sport][0]}</b><span class="wdur">${mfmt(p.dur)}</span>${p.zones&&p.zones.length?`<span class="zchip">${zonesTxt(p.zones)}</span>`:''}${p.ai?'<span class="aitag">Claude</span>':''}</div>
-        ${statusBox(p,true)}${byAthlete(p)?`<div>${approveBadge(p,true)}</div>`:''}
-        ${p.desc?`<p>${esc(p.desc)}</p>`:'<p class="muted">bez opisu</p>'}
-        ${planNotesHtml(p)}${approveNote(p)}<span class="wby">${p.author==='coach'?'plan: '+esc(S.names.coach||'Trener'):'plan: zawodnik'}</span></div>`).join('')}
-      ${extra.map(a=>`<a class="wact" href="#/a/${encodeURIComponent(a.id)}" onclick="event.stopPropagation()">${icon(catIcon(a),15)}${icon('done',12)} ${esc(a.name)} <span class="muted">${a.s.d>50?km(a.s.d,1)+' km, ':''}${dur(a.s.mt||a.s.et,true)}</span></a>`).join('')}
-      ${empty?`<p class="wempty">${k<todayK?'—':(isOwner()?'+ dodaj wolny czas lub trening':'+ zaplanuj trening')}</p>`:''}
-    </article>`;
-  };
-  main.innerHTML=`<div class="wrap home disp">
-    <div class="cal-h"><h1>Plan <span class="muted wrange">${range}</span></h1>
-      <div class="cal-nav">${viewToggle('week',`${mon.getFullYear()}-${mon.getMonth()+1}`,ymd(mon))}<a class="btn" href="#/dyspozycja/t/${prevK}" aria-label="Poprzedni tydzień">‹</a><a class="btn" href="#/dyspozycja/t/${curK}">Bieżący</a><a class="btn" href="#/dyspozycja/t/${nextK}" aria-label="Następny tydzień">›</a></div></div>
-    <section class="cal-stats wstats">
-      <div><b class="num" style="color:var(--ok)">${fr?mfmt(fr):'–'}</b><span>wolnego czasu</span></div>
-      <div><b class="num">${ppMin?mfmt(ppMin):'–'}</b><span>zaplanowanych treningów (${pp.length})</span></div>
-      <div><b class="num">${pp.length?`${dn}/${pp.length}`:'–'}</b><span>wykonanych z planu${pp.some(p=>p.skip)?`, niewykonane: ${pp.filter(p=>p.skip).length}`:''}</span></div>
-      ${effAvg(pp)}
-    </section>
-    <div class="week-grid">${days.map((d,i)=>card(d,keys[i])).join('')}</div>
-    ${isOwner()&&!fr?`<button class="btn copyw2" data-mon="${ymd(mon)}">↻ Skopiuj wolny czas z poprzedniego tygodnia</button>`:''}
-    <div class="sec">${raceCards()}</div>
-  </div>`;
-  main.querySelectorAll('.wday').forEach(c=>c.onclick=()=>openDay(c.dataset.day));
-  const cw=main.querySelector('.copyw2');if(cw)cw.onclick=async()=>{const pm=ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7));cw.disabled=true;
-    try{const r=S.local?{copied:0,planning:S.plan}:await api('planCopyWeek',{from:pm,to:ymd(mon)});S.plan=r.planning;toast(r.copied?`Skopiowano ${r.copied} ${plural(r.copied,'wpis','wpisy','wpisów')}.`:'W poprzednim tygodniu nie było wolnego czasu do skopiowania.');render();}catch(e){toast(e.message);cw.disabled=false;}};
-  main.querySelectorAll('.race').forEach(b=>b.onclick=()=>openDay(b.dataset.day));
-  bindViewToggle();S.redraw=null;
+function whenLabel(day){const t=ymd(Date.now());return day===t?'Dziś':day===shiftDay(t,1)?'Jutro':'';}
+function renderNext(){
+  const main=$('#main'),L=nextPlans(),open=S.nextOpen||(S.nextOpen={}),firstD=L.find(p=>p.desc); // od razu otwarte: najbliższy dzień i pierwszy trening z rozpiską
+  const card=(p,i)=>{const [name,c]=PLAN_SPORTS[p.sport]||PLAN_SPORTS.other;const w=whenLabel(p.day);const isO=open[p.id]!==undefined?open[p.id]:(p.day===L[0].day||p===firstD);
+    return`<details class="nx${p.day===L[0].day?' first':''}" data-id="${esc(p.id)}" style="--c:${c}"${isO?' open':''}>
+      <summary>${icon(p.sport,24)}<span class="nxh"><b>${name}</b><span>${w?`<em>${w}</em> · `:''}${ymdLabel(p.day)}${p.at?`, ${esc(p.at)}`:''}</span></span><span class="nxd">${mfmt(p.dur)}${p.zones&&p.zones.length?`<small>${zonesTxt(p.zones)}</small>`:''}</span></summary>
+      <div class="nxb">${descHtml(p.desc)}${approveNote(p)}${planNotesHtml(p)}<button type="button" class="btn nxe" data-day="${p.day}">Otwórz w planie</button></div></details>`;};
+  main.innerHTML=`<div class="wrap home nxwrap"><div class="cal-h"><h1>Treningi <span class="muted wrange">najbliższe ${NEXT_DAYS} dni</span></h1></div>
+    ${L.length?L.map(card).join(''):`<div class="empty"><h2>Brak zaplanowanych treningów</h2><p>Treningi dodane w zakładce Plan pojawią się tutaj z pełną rozpiską.</p><a class="btn primary" href="#/dyspozycja">Przejdź do planu</a></div>`}</div>`;
+  main.querySelectorAll('details.nx').forEach(d=>d.addEventListener('toggle',()=>{open[d.dataset.id]=d.open;}));
+  main.querySelectorAll('.nxe').forEach(b=>b.onclick=()=>openDay(b.dataset.day));
+  S.redraw=null;
 }
 
 /* ===== Analiza Claude (codzienna) ===== */
@@ -2953,7 +2947,7 @@ function bindProposal(){
   add.onclick=async()=>{const pr=S.aiProposal;const items=[...document.querySelectorAll('[data-pi]')].filter(c=>c.checked).map(c=>pr.items[+c.dataset.pi]);
     if(!items.length){toast('Zaznacz przynajmniej jeden trening.');return;}add.disabled=true;
     try{const r=S.local?{saved:items.map((x,i)=>({...x,id:'ai'+i,kind:'plan',author:S.me.role,ai:true}))}:await api('aiPlanAccept',{items});
-      S.plan=(S.plan||[]).concat(r.saved);S.aiProposal=null;toast(`Dodano do planu: ${r.saved.length}.`);go('#/dyspozycja/t/'+pr.monday);}
+      S.plan=(S.plan||[]).concat(r.saved);S.aiProposal=null;toast(`Dodano do planu: ${r.saved.length}.`);go('#/dyspozycja/'+pr.monday.slice(0,7));}
     catch(e){toast('Nie zapisano: '+e.message);add.disabled=false;}};
   $('#propDrop').onclick=()=>{S.aiProposal=null;renderClaudeTab();};
 }
@@ -3286,7 +3280,7 @@ function renderCalendar(ym){
   main.querySelectorAll('button.rhr').forEach(b=>b.onclick=e=>{e.preventDefault();editRest(b.dataset.day);});
   main.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{const k=b.dataset.more;S[k+'More']=!S[k+'More'];const det=main.querySelector(`[data-det="${k}"]`);det.hidden=!S[k+'More'];b.setAttribute('aria-expanded',S[k+'More']);b.textContent=S[k+'More']?'Pokaż mniej ▴':'Pokaż więcej ▾';if(k==='pw'&&S.pwMore)drawPower(y,m);});
   main.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{S.pwRange=b.dataset.pr;render();});
-  main.querySelectorAll('[data-manday]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();const d=el.dataset.manday;DISP_MEM.v='week';go('#/dyspozycja/t/'+ymd(mondayOf(new Date(d+'T12:00'))));openDay(d);});
+  main.querySelectorAll('[data-manday]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();const d=el.dataset.manday;go('#/dyspozycja/'+d.slice(0,7));openDay(d);});
   S.redraw=()=>{if(S.pwMore)drawPower(y,m);};S.redraw();
 }
 
