@@ -1098,6 +1098,7 @@ body.tmrun .tmpick{opacity:.45}
 .swplan input,.swplan textarea{width:100%;font:15px/1.45 inherit;font-family:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .swplan textarea{min-height:260px;resize:vertical}
 .swbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.swplan .nxr.swcur{background:color-mix(in srgb,var(--dyn) 12%,transparent);border-left:4px solid var(--dyn);padding-left:8px;border-radius:6px}.swnow{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--dyn);color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap}
 .rfsbtn{padding:6px 10px;font-size:14px}
 body.rfopen{overflow:hidden}
 #restFull{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -2565,7 +2566,7 @@ const hm2m=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+m;};
 const mfmt=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`;};
 const planOf=(kind,day)=>(S.plan||[]).filter(x=>x.kind===kind&&(!day||x.day===day));
 const NA_TAG='[BRAK DYSPOZYCJI]';const avNone=x=>!!x.none||String(x.note||'').startsWith(NA_TAG);
-const APP_VER='30.12.2026 v2 · telefon: plan pływacki, tętno – miesiące i lata';
+const APP_VER='30.12.2026 v3 · plan pływacki od bieżącego tygodnia';
 const OFF_TAG='[OFF]';const avOff=x=>!!x.off||String(x.note||'').includes(OFF_TAG); // odpoczynek / regeneracja – dzień wolny od treningu
 const avNote=x=>String(x.note||'').replace(NA_TAG,'').replace(OFF_TAG,'').trim();
 const avDur=x=>avNone(x)?0:x.dur!=null?x.dur:(x.from&&x.to?hm2m(x.to)-hm2m(x.from):0); // nowe wpisy: sam czas trwania; starsze: od–do
@@ -3764,6 +3765,17 @@ function printPlans(list,title){
 function bindPdfButtons(root){root.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const p=(S.plan||[]).find(x=>x.id===b.dataset.pdf);if(p)printPlans([p],`${(PLAN_SPORTS[p.sport]||PLAN_SPORTS.other)[0]} – ${ymdLabel(p.day)}`);});}
 
 /* ===== Główny plan pływacki: podgląd, edycja, PDF ===== */
+/** Zaznacza bieżący tydzień planu (wiersz „Tydz. N” z datami „(d.mm–d.mm)”) i przewija okno do niego. */
+function swimMarkWeek(d){
+  const now=new Date();now.setHours(12,0,0,0);const Y=now.getFullYear();let hit=null,next=null;
+  d.querySelectorAll('.nxr').forEach(r=>{const p=r.querySelector('.nxp');if(!p||!/^Tydz/i.test(p.textContent))return;
+    const m=r.textContent.match(/\((\d{1,2})\.(\d{1,2})\s*[–-]\s*(\d{1,2})\.(\d{1,2})\)/);if(!m)return;
+    const [,d1,m1,d2,m2]=m.map(Number);let y1=Y,y2=Y;if(m1>m2){if(now.getMonth()+1<=m2)y1=Y-1;else y2=Y+1;}
+    const a=new Date(y1,m1-1,d1),b=new Date(y2,m2-1,d2,23);if(now>=a&&now<=b)hit=r;else if(!next&&a>now&&a-now<7*864e5)next=r;});
+  const r=hit||next;if(!r)return;r.classList.add('swcur');
+  const p=r.querySelector('.nxp');if(p)p.insertAdjacentHTML('beforeend',` <span class="swnow">${hit?'ten tydzień':'od poniedziałku'}</span>`);
+  const box=d.querySelector('.dlg-b');requestAnimationFrame(()=>{if(box)box.scrollTop+=r.getBoundingClientRect().top-box.getBoundingClientRect().top-8;});
+}
 function swimDlg(){let d=$('#swdlg');if(!d){d=document.createElement('dialog');d.id='swdlg';document.body.appendChild(d);}return d;}
 function openSwimPlan(edit){
   const d=swimDlg(),sp=S.swimPlan||null;edit=edit||!sp;
@@ -3780,6 +3792,7 @@ function openSwimPlan(edit){
   d.innerHTML=`<div class="dlg-h"><h2>${icon('swim',20)} ${esc(sp?.title||'Główny plan pływacki')}</h2><button class="icon-btn" onclick="this.closest('dialog').close()" aria-label="Zamknij">✕</button></div><div class="dlg-b swplan">${body}</div>`;
   if(!d.open)d.showModal();
   const q=s=>d.querySelector(s);
+  if(!edit)swimMarkWeek(d);
   if(q('#swEdit'))q('#swEdit').onclick=()=>openSwimPlan(true);
   if(q('#swCancel'))q('#swCancel').onclick=()=>openSwimPlan(false);
   if(q('#swPdf'))q('#swPdf').onclick=()=>printDoc(sp.title,`<h1>${esc(sp.title)}</h1><p class="sub">${esc(S.names.athlete||'')}${sp.url?` · <a href="${esc(sp.url)}">${esc(sp.url)}</a>`:''}</p><section class="tr">${sp.text&&sp.text.trim()?descHtml(sp.text):''}</section>`);
