@@ -2566,7 +2566,7 @@ const hm2m=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+m;};
 const mfmt=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`;};
 const planOf=(kind,day)=>(S.plan||[]).filter(x=>x.kind===kind&&(!day||x.day===day));
 const NA_TAG='[BRAK DYSPOZYCJI]';const avNone=x=>!!x.none||String(x.note||'').startsWith(NA_TAG);
-const APP_VER='30.12.2026 v3 · plan pływacki od bieżącego tygodnia';
+const APP_VER='30.12.2026 v4 · plan pływacki: środa i sobota';
 const OFF_TAG='[OFF]';const avOff=x=>!!x.off||String(x.note||'').includes(OFF_TAG); // odpoczynek / regeneracja – dzień wolny od treningu
 const avNote=x=>String(x.note||'').replace(NA_TAG,'').replace(OFF_TAG,'').trim();
 const avDur=x=>avNone(x)?0:x.dur!=null?x.dur:(x.from&&x.to?hm2m(x.to)-hm2m(x.from):0); // nowe wpisy: sam czas trwania; starsze: od–do
