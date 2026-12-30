@@ -1111,6 +1111,10 @@ body.rfopen{overflow:hidden}
 #restFull .rfn{height:54px;margin-top:6px;border:1px solid var(--line);border-radius:6px;overflow:hidden;touch-action:none}
 #restFull .rfhint{margin:6px 0 0;font-size:12px;color:var(--muted)}
 @media (max-height:430px){#restFull .rfhint{display:none}#restFull .rfn{height:40px}#restFull .rfs{margin:3px 0}}
+#restFull .rfbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#restFull .rfnav{display:flex;align-items:center;gap:6px}#restFull .rfnav b{min-width:9em;text-align:center;font-size:15px}#restFull .rfnav .btn{padding:4px 12px;font-size:18px}
+#restFull select{font:14px inherit;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+@media (max-width:620px){.nxt .nxr,.pdesc2 .nxr{grid-template-columns:minmax(0,1fr) auto!important;gap:2px 10px}.nxt .nxp{grid-column:1/-1}.nxt .nxm{max-width:42vw;white-space:normal;overflow-wrap:break-word}.nxt .nxm span{white-space:normal}.nxt .nxw{overflow-wrap:break-word}}
 /* tętno: cały tydzień w jednym wierszu również na telefonie */
 @media (max-width:620px){.rest-week{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px}.rest-week div{padding:5px 0}.rest-week span{font-size:10px;white-space:nowrap}.rest-week b{font-size:15px}.rest-week div.avg span{font-size:9px;white-space:normal;text-align:center;line-height:1.1}}
 </style>
@@ -2561,7 +2565,7 @@ const hm2m=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+m;};
 const mfmt=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`;};
 const planOf=(kind,day)=>(S.plan||[]).filter(x=>x.kind===kind&&(!day||x.day===day));
 const NA_TAG='[BRAK DYSPOZYCJI]';const avNone=x=>!!x.none||String(x.note||'').startsWith(NA_TAG);
-const APP_VER='30.12.2026 · PDF, plan pływacki, tętno pełny ekran';
+const APP_VER='30.12.2026 v2 · telefon: plan pływacki, tętno – miesiące i lata';
 const OFF_TAG='[OFF]';const avOff=x=>!!x.off||String(x.note||'').includes(OFF_TAG); // odpoczynek / regeneracja – dzień wolny od treningu
 const avNote=x=>String(x.note||'').replace(NA_TAG,'').replace(OFF_TAG,'').trim();
 const avDur=x=>avNone(x)?0:x.dur!=null?x.dur:(x.from&&x.to?hm2m(x.to)-hm2m(x.from):0); // nowe wpisy: sam czas trwania; starsze: od–do
@@ -3787,54 +3791,76 @@ function openSwimPlan(edit){
 
 /* ===== Tętno spoczynkowe na pełnym ekranie: zakres, przesuwanie, powiększanie, podgląd całości ===== */
 const RF={};
+/* Okres widoku: miesiąc / 3 miesiące / rok kalendarzowy / całość; strzałki ‹ › przesuwają o ten okres. */
+function rfPeriod(mode,anchor){const d=new Date(anchor),y=d.getFullYear(),m=d.getMonth();
+  if(mode==='m')return[new Date(y,m,1).getTime(),new Date(y,m+1,1).getTime()];
+  if(mode==='q')return[new Date(y,m-2,1).getTime(),new Date(y,m+1,1).getTime()];
+  if(mode==='y')return[new Date(y,0,1).getTime(),new Date(y+1,0,1).getTime()];
+  return[RF.t0,RF.t1];}
+function rfLabel(){const a=new Date(RF.v0),b=new Date(RF.v1-1);const mo=d=>d.toLocaleDateString('pl-PL',{month:'long',year:'numeric'});
+  if(RF.mode==='m')return mo(a);if(RF.mode==='y')return String(a.getFullYear());
+  if(RF.mode==='q')return`${a.toLocaleDateString('pl-PL',{month:'short'})} – ${mo(b)}`;
+  if(RF.mode==='all')return'cały okres';return`${a.toLocaleDateString('pl-PL')} – ${b.toLocaleDateString('pl-PL')}`;}
+function rfSet(mode,anchor){RF.mode=mode;RF.anchor=anchor;const [a,b]=rfPeriod(mode,anchor);RF.v0=a;RF.v1=b;RF.sel=null;rfUi();rfDraw();}
+function rfShift(dir){if(!RF.mode||RF.mode==='all'||RF.mode==='custom')return;const d=new Date(RF.anchor);const n=RF.mode==='y'?12:RF.mode==='q'?3:1;
+  const na=new Date(d.getFullYear(),d.getMonth()+dir*n,15).getTime();const [a,b]=rfPeriod(RF.mode,na);if(b<=RF.t0||a>=RF.t1)return;rfSet(RF.mode,na);}
+function rfUi(){const el=$('#restFull');if(!el)return;el.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===RF.mode));
+  $('#rfL').textContent=rfLabel();const nav=RF.mode!=='all'&&RF.mode!=='custom';
+  $('#rfP').disabled=!nav||rfPeriod(RF.mode,new Date(new Date(RF.anchor).getFullYear(),new Date(RF.anchor).getMonth()-(RF.mode==='y'?12:RF.mode==='q'?3:1),15))[1]<=RF.t0;
+  $('#rfN2').disabled=!nav||rfPeriod(RF.mode,new Date(new Date(RF.anchor).getFullYear(),new Date(RF.anchor).getMonth()+(RF.mode==='y'?12:RF.mode==='q'?3:1),15))[0]>=RF.t1;
+  const ys=$('#rfY');if(ys)ys.value=RF.mode==='y'?String(new Date(RF.anchor).getFullYear()):'';
+  const ms=$('#rfM');if(ms)ms.value=RF.mode==='m'?ymd(new Date(new Date(RF.anchor).getFullYear(),new Date(RF.anchor).getMonth(),1)).slice(0,7):'';}
 function openRestFull(){
   const keys=Object.keys(S.rest).sort();if(!keys.length){toast('Brak wpisów tętna spoczynkowego.');return;}
-  const day=864e5,T=k=>new Date(k+'T12:00').getTime();
+  const T=k=>new Date(k+'T12:00').getTime();
   RF.pts=keys.map(k=>({t:T(k),v:S.rest[k],k}));
   RF.pts.forEach((p,i)=>{const sl=RF.pts.slice(Math.max(0,i-6),i+1);p.a=sl.reduce((s,x)=>s+x.v,0)/sl.length;});
-  RF.t0=RF.pts[0].t-day;RF.t1=RF.pts[RF.pts.length-1].t+day;RF.sel=null;
-  const spanAll=RF.t1-RF.t0;
-  const ranges=[['3m','3 mies.',91],['6m','6 mies.',183],['1y','Rok',366],['2y','2 lata',731],['all','Całość',0]].filter(r=>!r[2]||r[2]*day<spanAll*1.05||r[0]==='3m');
-  const setRange=r=>{const len=r[2]?Math.min(r[2]*day,spanAll):spanAll;RF.v1=RF.t1;RF.v0=RF.t1-len;RF.rk=r[0];};
-  setRange(ranges.find(r=>r[0]==='1y')||ranges[ranges.length-1]);
+  const f=new Date(RF.pts[0].t),l=new Date(RF.pts[RF.pts.length-1].t);
+  RF.t0=new Date(f.getFullYear(),f.getMonth(),1).getTime();RF.t1=new Date(l.getFullYear(),l.getMonth()+1,1).getTime();RF.sel=null;
+  const years=[...new Set(keys.map(k=>k.slice(0,4)))];const months=[...new Set(keys.map(k=>k.slice(0,7)))].reverse();
   const el=document.createElement('div');el.id='restFull';el.setAttribute('role','dialog');el.setAttribute('aria-label','Tętno spoczynkowe – pełny ekran');
-  el.innerHTML=`<div class="rfh"><b><span class="heart">♥</span> Tętno spoczynkowe</b><div class="seg rfr">${ranges.map(r=>`<button data-r="${r[0]}">${r[1]}</button>`).join('')}</div><button class="icon-btn" id="rfX" aria-label="Zamknij">✕</button></div>
+  el.innerHTML=`<div class="rfh"><b><span class="heart">♥</span> Tętno spoczynkowe</b><button class="icon-btn" id="rfX" aria-label="Zamknij">✕</button></div>
+    <div class="rfbar"><div class="seg rfr"><button data-r="m">Miesiąc</button><button data-r="q">3 mies.</button><button data-r="y">Rok</button><button data-r="all">Całość</button></div>
+      <div class="rfnav"><button class="btn" id="rfP" aria-label="Wcześniej">‹</button><b id="rfL"></b><button class="btn" id="rfN2" aria-label="Później">›</button></div>
+      <select id="rfM" aria-label="Wybierz miesiąc"><option value="">miesiąc…</option>${months.map(m=>`<option value="${m}">${new Date(m+'-15T12:00').toLocaleDateString('pl-PL',{month:'long',year:'numeric'})}</option>`).join('')}</select>
+      <select id="rfY" aria-label="Wybierz rok"><option value="">rok…</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></div>
     <p class="rfrot">↻ Obróć telefon poziomo – wykres będzie szerszy</p><p class="rfs" id="rfS"></p><div class="rfm"><canvas id="rfC"></canvas></div><div class="rfn"><canvas id="rfN"></canvas></div>
-    <p class="rfhint">Przeciągnij wykres, żeby przesunąć okres · szczypanie / kółko myszy – przybliżenie · dotknij punktu – szczegóły · na dole cały okres</p>`;
+    <p class="rfhint">Przeciągnij wykres, żeby przesunąć · szczypanie / kółko myszy – przybliżenie · dotknij punktu – szczegóły · pasek na dole – cały okres</p>`;
   document.body.appendChild(el);document.body.classList.add('rfopen');
   const close=()=>{removeEventListener('resize',rfDraw);document.removeEventListener('fullscreenchange',onFs);document.removeEventListener('keydown',onKey);
     try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}try{screen.orientation.unlock();}catch(e){}el.remove();document.body.classList.remove('rfopen');};
-  const onFs=()=>{if(!document.fullscreenElement&&RF.fs)close();setTimeout(rfDraw,120);};
+  const onFs=()=>{if(!document.fullscreenElement&&RF.fs)close();setTimeout(rfDraw,150);};
   const onKey=e=>{if(e.key==='Escape')close();};
   el.querySelector('#rfX').onclick=close;document.addEventListener('keydown',onKey);
-  const btns=[...el.querySelectorAll('[data-r]')];const mark=()=>btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===RF.rk));
-  btns.forEach(b=>b.onclick=()=>{setRange(ranges.find(r=>r[0]===b.dataset.r));RF.sel=null;mark();rfDraw();});mark();
+  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rfSet(b.dataset.r,RF.mode==='custom'||!RF.anchor?RF.pts[RF.pts.length-1].t:RF.anchor));
+  el.querySelector('#rfP').onclick=()=>rfShift(-1);el.querySelector('#rfN2').onclick=()=>rfShift(1);
+  el.querySelector('#rfM').onchange=e=>{if(e.target.value)rfSet('m',new Date(e.target.value+'-15T12:00').getTime());};
+  el.querySelector('#rfY').onchange=e=>{if(e.target.value)rfSet('y',new Date(+e.target.value,6,1).getTime());};
   RF.fs=false;
   try{if(el.requestFullscreen)el.requestFullscreen().then(()=>{RF.fs=true;try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}catch(e){}
   document.addEventListener('fullscreenchange',onFs);addEventListener('resize',rfDraw);
-  bindRestFull(el);rfDraw();
+  bindRestFull(el);
+  const span=RF.t1-RF.t0;rfSet(span>400*864e5?'y':span>100*864e5?'q':'all',RF.pts[RF.pts.length-1].t);
 }
-function rfClamp(){const day=864e5,min=14*day,all=RF.t1-RF.t0;let len=Math.max(min,Math.min(all,RF.v1-RF.v0));
-  if(RF.v0<RF.t0){RF.v0=RF.t0;}RF.v1=RF.v0+len;if(RF.v1>RF.t1){RF.v1=RF.t1;RF.v0=RF.v1-len;}RF.rk=null;}
-function rfGeo(){const c=$('#rfC');const w=c.parentElement.clientWidth,h=c.parentElement.clientHeight;return{c,w,h,L:38,R:10,T:10,B:24};}
+function rfClamp(){const day=864e5,min=10*day,all=RF.t1-RF.t0;let len=Math.max(min,Math.min(all,RF.v1-RF.v0));
+  if(RF.v0<RF.t0)RF.v0=RF.t0;RF.v1=RF.v0+len;if(RF.v1>RF.t1){RF.v1=RF.t1;RF.v0=RF.v1-len;}RF.mode='custom';}
+function rfGeo(){const c=$('#rfC');return{c,w:c.parentElement.clientWidth,h:c.parentElement.clientHeight,L:38,R:10};}
 function bindRestFull(el){
   const c=el.querySelector('#rfC'),n=el.querySelector('#rfN');const P=new Map();let start=null,moved=false;
-  const unmark=()=>el.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed','false'));
-  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX});moved=false;
-    start={v0:RF.v0,v1:RF.v1,x:e.clientX,d:P.size===2?Math.abs([...P.values()][0].x-[...P.values()][1].x):0,mid:P.size===2?([...P.values()][0].x+[...P.values()][1].x)/2:0};});
+  const changed=()=>{rfClamp();rfUi();rfDraw();};
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX});moved=false;start={v0:RF.v0,v1:RF.v1,x:e.clientX,d:0};});
   c.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!start)return;P.get(e.pointerId).x=e.clientX;const g=rfGeo();const pw=g.w-g.L-g.R,span=start.v1-start.v0;
     if(P.size===2){const v=[...P.values()];const d=Math.abs(v[0].x-v[1].x);if(!start.d){start.d=d;start.mid=(v[0].x+v[1].x)/2;start.v0=RF.v0;start.v1=RF.v1;return;}
-      const k=start.d/Math.max(20,d),r=c.getBoundingClientRect(),f=(start.mid-r.left-g.L)/pw,tm=start.v0+f*span,ns=span*k;RF.v0=tm-f*ns;RF.v1=RF.v0+ns;}
-    else{const dx=e.clientX-start.x;if(Math.abs(dx)>4)moved=true;const dt=-dx/pw*span;RF.v0=start.v0+dt;RF.v1=start.v1+dt;}
-    moved=moved||P.size===2;rfClamp();unmark();rfDraw();});
+      const k=start.d/Math.max(20,d),r=c.getBoundingClientRect(),f=(start.mid-r.left-g.L)/pw,tm=start.v0+f*(start.v1-start.v0),ns=(start.v1-start.v0)*k;RF.v0=tm-f*ns;RF.v1=RF.v0+ns;moved=true;changed();}
+    else{const dx=e.clientX-start.x;if(Math.abs(dx)>6)moved=true;if(!moved)return;const dt=-dx/pw*span;RF.v0=start.v0+dt;RF.v1=start.v1+dt;changed();}});
   const up=e=>{const was=P.has(e.pointerId);P.delete(e.pointerId);
-    if(was&&!moved&&P.size===0){const g=rfGeo(),r=c.getBoundingClientRect();const x=e.clientX-r.left;const t=RF.v0+(x-g.L)/(g.w-g.L-g.R)*(RF.v1-RF.v0);
+    if(was&&!moved&&P.size===0){const g=rfGeo(),r=c.getBoundingClientRect();const t=RF.v0+(e.clientX-r.left-g.L)/(g.w-g.L-g.R)*(RF.v1-RF.v0);
       let best=null;for(const p of RF.pts)if(p.t>=RF.v0&&p.t<=RF.v1&&(!best||Math.abs(p.t-t)<Math.abs(best.t-t)))best=p;RF.sel=best;rfDraw();}
     start=P.size?{v0:RF.v0,v1:RF.v1,x:[...P.values()][0].x,d:0}:null;};
   c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   c.addEventListener('wheel',e=>{e.preventDefault();const g=rfGeo(),r=c.getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientX-r.left-g.L)/(g.w-g.L-g.R)));
-    const span=RF.v1-RF.v0,tm=RF.v0+f*span,ns=span*(e.deltaY>0?1.2:1/1.2);RF.v0=tm-f*ns;RF.v1=RF.v0+ns;rfClamp();unmark();rfDraw();},{passive:false});
-  const nav=e=>{const r=n.getBoundingClientRect();const f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));const span=RF.v1-RF.v0,tm=RF.t0+f*(RF.t1-RF.t0);RF.v0=tm-span/2;RF.v1=tm+span/2;rfClamp();unmark();rfDraw();};
+    const span=RF.v1-RF.v0,tm=RF.v0+f*span,ns=span*(e.deltaY>0?1.2:1/1.2);RF.v0=tm-f*ns;RF.v1=RF.v0+ns;changed();},{passive:false});
+  const nav=e=>{const r=n.getBoundingClientRect();const f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));const span=RF.v1-RF.v0,tm=RF.t0+f*(RF.t1-RF.t0);RF.v0=tm-span/2;RF.v1=tm+span/2;changed();};
   let nd=false;n.addEventListener('pointerdown',e=>{nd=true;n.setPointerCapture(e.pointerId);nav(e);});n.addEventListener('pointermove',e=>{if(nd)nav(e);});
   n.addEventListener('pointerup',()=>{nd=false;});n.addEventListener('pointercancel',()=>{nd=false;});
 }
@@ -3873,7 +3899,7 @@ function rfDraw(){
   N.g.fillStyle=css('--accent');N.g.globalAlpha=.18;N.g.fillRect(nx(RF.v0),0,Math.max(3,nx(RF.v1)-nx(RF.v0)),N.h);N.g.globalAlpha=1;N.g.strokeStyle=css('--accent');N.g.lineWidth=2;N.g.strokeRect(nx(RF.v0)+1,1,Math.max(3,nx(RF.v1)-nx(RF.v0))-2,N.h-2);
   // statystyki widocznego okresu
   const sv=vis.filter(p=>p.t>=RF.v0&&p.t<=RF.v1).map(p=>p.v);const s=$('#rfS');
-  if(s)s.textContent=sv.length?`${new Date(RF.v0).toLocaleDateString('pl-PL')} – ${new Date(RF.v1).toLocaleDateString('pl-PL')}: ${sv.length} ${plural(sv.length,'pomiar','pomiary','pomiarów')}, min. ${Math.min(...sv)}, maks. ${Math.max(...sv)}, śr. ${nf(sv.reduce((a,b)=>a+b,0)/sv.length,1)} bpm${ds>400?' · linia: średnie tygodniowe, pas: min–maks w tygodniu':' · przerywana: średnia z 7 pomiarów'}`:'Brak pomiarów w tym okresie.';
+  if(s)s.textContent=sv.length?`${new Date(RF.v0).toLocaleDateString('pl-PL')} – ${new Date(RF.v1-1).toLocaleDateString('pl-PL')}: ${sv.length} ${plural(sv.length,'pomiar','pomiary','pomiarów')}, min. ${Math.min(...sv)}, maks. ${Math.max(...sv)}, śr. ${nf(sv.reduce((a,b)=>a+b,0)/sv.length,1)} bpm${ds>400?' · linia: średnie tygodniowe, pas: min–maks w tygodniu':' · przerywana: średnia z 7 pomiarów'}`:'Brak pomiarów w tym okresie.';
 }
 
 boot();
